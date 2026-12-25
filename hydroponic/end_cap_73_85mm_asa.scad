@@ -22,7 +22,7 @@ band0         = 3.2;   // groove from here ...
 band1         = 20.2;  // ... to here. Put the clamp at the OPEN end, over the ribs
 
 /* [Hole] */
-hole_d        = 33.8;
+hole_d        = 26.8;
 hole_gap      = 4.25;  // hole edge to the OUTSIDE of the pipe, at the bottom
 hole_chamfer  = 0.3;
 end_t         = 2.0;   // end wall
