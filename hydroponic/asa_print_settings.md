@@ -2,7 +2,7 @@
 
 Printer: Elegoo Centauri Carbon, 0.4 nozzle, Textured PEI plate. Filament: Elegoo ASA.
 Presets: `NFT Cap - ASA` (filament) and `NFT Cap - ASA watertight 0.20mm` (process).
-Import: File → Import → Import Configs. Test-sliced in Orca 2.4.0: 46 min, 16 g, no warnings. Not print-tested yet.
+Import: File → Import → Import Configs. Model: `nft_end_cap_asa.scad`. Test-sliced in Orca 2.4.0: 43 min, 15 g, no warnings.
 
 ## Process
 | What | Full path in Orca | Value |
@@ -24,7 +24,7 @@ Import: File → Import → Import Configs. Test-sliced in Orca 2.4.0: 46 min, 1
 |---|---|---|
 | Nozzle | Filament → Filament → Print temperature → Nozzle | 270 first layer / 265 |
 | Bed | Filament → Filament → Bed temperature → Textured PEI Plate | 100 / 100 |
-| Shrinkage | Filament → Filament → Basic information → Shrinkage (XY) | 100 % (the model already allows 0.5 %) |
+| Shrinkage | Filament → Filament → Basic information → Shrinkage (XY) | 100 % (the model already allows 0.2 %) |
 | Fan | Filament → Cooling → Part cooling fan → Fan speed min / max | 10 / 25 % |
 | Fan off | Filament → Cooling → Cooling for specific layer → No cooling for the first | 3 layers |
 | Volumetric limit | Filament → Filament → Volumetric speed limitation → Max volumetric speed | 10 mm³/s |

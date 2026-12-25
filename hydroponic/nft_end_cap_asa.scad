@@ -1,4 +1,4 @@
-// Flexible, watertight ASA end cap for a 73.85 mm pipe (NFT channel) with a 33.8 mm outlet hole.
+// Flexible, watertight ASA end cap for a 68.6 mm pipe (NFT channel) with a 22.6 mm outlet hole.
 // No glue: the skirt is only 1.3 mm thick, so a hose clamp can bend it inwards and press
 // three small ribs onto the pipe.
 // PRINT IN ASA, outer face DOWN on the bed (as modelled), no supports.
@@ -7,8 +7,8 @@
 // All dimensions are FINISHED sizes in mm; the model is drawn slightly bigger to allow for ASA shrinkage.
 
 /* [Pipe fit] */
-pipe_od       = 73.85; // outside diameter of the pipe
-fit_clearance = 0.4;   // added to pipe_od for the skirt between the ribs
+pipe_od       = 68.6;  // outside diameter of the pipe
+fit_clearance = 0.28;  // added to pipe_od between the ribs: 68.88 inside, same as the original cap
 rib_squeeze   = 0.2;   // ribs are this much smaller than pipe_od, on diameter (0 easier ... 0.4 tighter)
 rib_z         = [10, 13.5, 17]; // rib heights, kept away from the stiff end wall
 rib_tip       = 0.5;   // flat width at the rib tip
@@ -22,13 +22,13 @@ band0         = 3.2;   // groove from here ...
 band1         = 20.2;  // ... to here. Put the clamp at the OPEN end, over the ribs
 
 /* [Hole] */
-hole_d        = 26.8;
+hole_d        = 22.6;
 hole_gap      = 4.25;  // hole edge to the OUTSIDE of the pipe, at the bottom
 hole_chamfer  = 0.3;
 end_t         = 2.0;   // end wall
 
 /* [Material] */
-shrink_pct    = 0.5;   // ASA shrinkage. Leave shrinkage compensation at 100% in the slicer
+shrink_pct    = 0.2;   // ASA shrinkage (first print shrank less than 0.5). Leave shrinkage compensation at 100% in the slicer
 
 $fn = 180;
 
