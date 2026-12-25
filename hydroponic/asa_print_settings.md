@@ -2,7 +2,7 @@
 
 Printer: Elegoo Centauri Carbon, 0.4 nozzle, Textured PEI plate. Filament: Elegoo ASA.
 Presets: `NFT Cap - ASA` (filament) and `NFT Cap - ASA watertight 0.20mm` (process).
-Import: File → Import → Import Configs. Model: `nft_end_cap_asa.scad`. Test-sliced in Orca 2.4.0: 43 min, 15 g, no warnings.
+Import: File → Import → Import Configs. Model: `end_cap_68mm_22.6mm_fitting.scad`. Test-sliced in Orca 2.4.0: 43 min, 15 g, no warnings.
 
 ## Process
 | What | Full path in Orca | Value |
