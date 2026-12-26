@@ -2,7 +2,7 @@
 // Set "part" below, render (F6), then export the STL.
 // Every part is drawn the way up it prints. All sizes in mm.
 
-part = "crown";   // [crown, caps, cap, fit_test, all]
+part = "crown";   // [crown, cap, fit_test, all]
 
 /* [Pole] */
 pole_1 = 11.86;    // inside, pair 1 (the walls the pin goes through)
@@ -31,9 +31,8 @@ knot_deep = 2.3;
 cap_d = 21.3;
 cap_t = 2.2;
 post_d = 6.2;      // the hole in the crown is 6.5
-bead_d = 6.8;      // bead that is forced through the hole (bigger = tighter). The groove behind it is 7.3
-bead_z = 6.8;      // cap underside to the bead (smaller squeezes the fabric harder)
-bead_sizes = [6.7, 6.8, 6.9];  // the three caps on the "caps" plate, marked with 1, 2 and 3 dimples
+bead_d = 6.9;      // bead that is forced through the hole (bigger = tighter). The groove behind it is 7.3
+bead_z = 7.0;      // cap underside to the bead, for 0.8 to 1 mm fabric (smaller squeezes the fabric harder)
 
 /* [Hidden] */
 $fn = 128;
@@ -100,18 +99,11 @@ module crown() {
 
 // Same cap as the first version, but solid instead of split into four legs (those broke).
 // Pressed in without glue: the bead is forced through the hole and catches in the crown's groove.
-// marks = number of dimples under the disc, to tell the sizes apart
-module cap(bead = bead_d, marks = 0) {
+module cap() {
   c = 1.2;  // edge chamfer
   r = post_d / 2;
-  difference() {
-    union() {
-      cylinder(d1 = cap_d - 2 * c, d2 = cap_d, h = c);
-      translate([0, 0, c - e]) cylinder(d = cap_d, h = cap_t - c + e);
-    }
-    if (marks > 0) for (i = [0 : marks - 1])
-      rotate(i * 25) translate([6, 0, cap_t - 0.5]) cylinder(d = 1.4, h = 2, $fn = 24);
-  }
+  cylinder(d1 = cap_d - 2 * c, d2 = cap_d, h = c);
+  translate([0, 0, c - e]) cylinder(d = cap_d, h = cap_t - c + e);
   // Ridge that bites the fabric
   translate([0, 0, cap_t - e]) difference() {
     cylinder(d = 18.8, h = 0.4 + e);
@@ -125,17 +117,12 @@ module cap(bead = bead_d, marks = 0) {
   // Bead in four pieces, so it goes in more easily and lets trapped air out
   translate([0, 0, cap_t]) difference() {
     rotate_extrude()
-      polygon([[0, bead_z], [r, bead_z], [bead / 2, bead_z + bead / 2 - r], [bead / 2, bead_z + bead / 2 - r + 0.3], [2.7, 9.2], [0, 9.2]]);
+      polygon([[0, bead_z], [r, bead_z], [bead_d / 2, bead_z + bead_d / 2 - r], [bead_d / 2, bead_z + bead_d / 2 - r + 0.3], [2.7, 9.2], [0, 9.2]]);
     for (a = [0, 90]) rotate(a) difference() {
       translate([-5, -1, 6]) cube([10, 2, 4]);
       translate([0, 0, 5]) cylinder(r = r - 0.4, h = 6);
     }
   }
-}
-
-// Three caps, from loosest to tightest
-module caps() {
-  for (i = [0 : 2]) translate([i * 26, 0, 0]) cap(bead_sizes[i], i + 1);
 }
 
 // Same stem, pin hole and socket as the crown, but quick to print
@@ -153,7 +140,6 @@ module fit_test() {
 }
 
 if (part == "crown") crown();
-else if (part == "caps") caps();
 else if (part == "cap") cap();
 else if (part == "fit_test") fit_test();
 else {

@@ -9,8 +9,8 @@ Replacement for the broken plastic crown at the top of a 10-rib umbrella. The cr
 |---|---|
 | `umbrella_fit_test.stl` | Short test of the pole fit, the pin hole and the cap socket |
 | `umbrella_crown.stl` | The crown |
-| `umbrella_cap_asa_3_sizes.stl` | The solid cap in three sizes, to find the best press fit. No glue |
-| `umbrella_crown.scad` | Editable OpenSCAD model of all parts. Set `part` at the top to `crown`, `caps` (three sizes), `cap` (one) or `fit_test`, then render and export |
+| `umbrella_cap_asa.stl` | The solid cap. Tight press fit, no glue |
+| `umbrella_crown.scad` | Editable OpenSCAD model of all parts. Set `part` at the top to `crown`, `cap` or `fit_test`, then render and export |
 | `source/` | The same model in Partdown, used by the online 3D design |
 
 The STLs are in mm and already the right way up for printing, with no supports.
@@ -25,19 +25,13 @@ The STLs are in mm and already the right way up for printing, with no supports.
 2. The pole edge should sit on the step, with the pin holes in line. If they don't line up, change `pin_down`.
 
 ## Fitting the cap
-The solid cap is forced in: its bead goes through the 6.5 mm hole and catches in the groove behind it.
-
-| Dimples under the cap | Bead | Fit |
-|---|---|---|
-| 1 | 6.7 mm | Loosest |
-| 2 | 6.8 mm | Middle |
-| 3 | 6.9 mm | Tightest |
+The solid cap is forced in: its 6.9 mm bead goes through the 6.5 mm hole and catches in the 7.3 mm groove behind it. It leaves 0.75 mm for the fabric under the ridge, for fabric 0.8 to 1 mm thick.
 
 1. Clear any broken clip pieces out of the crown's socket. It should be 8.8 mm deep.
-2. Try the caps in the printed fit test first, starting with one dimple. It has the same socket as the crown.
-3. Use the tightest one that goes in without cracking anything. Press it straight in through the fabric.
+2. Try the cap in the printed fit test first. It has the same socket as the crown.
+3. Press it straight into the crown through the fabric, with steady pressure.
 
-To print one size only, set `bead_d` and export `cap`.
+If it won't go in, lower `bead_d` by 0.1. If the fabric is loose, lower `bead_z`. If the bead doesn't reach its groove, raise `bead_z`.
 
 ## Measurements (mm)
 | What | Value |
@@ -53,7 +47,7 @@ To print one size only, set `bead_d` and export `cap`.
 | Rib end: thickness, width, hole edge to tip | 2.5, 4.66, 1.62 |
 | Wire diameter | 0.78 |
 | Old cap post diameter | 7 |
-| Fabric thickness | 0.8 |
+| Fabric thickness | 0.8 to 1 |
 
 ## Changes from the original
 - The stem goes 14.4 mm into the pole, about 10.7 mm past the pin. The old one tore at the pin.

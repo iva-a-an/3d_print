@@ -8,7 +8,7 @@ part "Solid cap" {
   param cap_d = 21.3 mm in 16..28 mm "Cap diameter"
   param cap_t = 2.2 mm in 1.6..4 mm "Cap thickness"
   param post_d = 6.2 mm in 5.5..6.4 mm "Post diameter"
-  param bead_d = 6.8 mm in 6.5..7.1 mm "Bead width (bigger is tighter)"
+  param bead_d = 6.9 mm in 6.5..7.1 mm "Bead width (bigger is tighter)"
 
   sketch disc_plan on xy { disc = circle(d: cap_d) }
   // Low round cap, printed top face down
@@ -21,7 +21,7 @@ part "Solid cap" {
 
   let r = post_d / 2
   sketch post_section on xz {
-    half = polygon([[0, cap_t - 0.5 mm], [r, cap_t - 0.5 mm], [r, cap_t + 6.8 mm], [bead_d / 2, cap_t + 6.8 mm + bead_d / 2 - r], [bead_d / 2, cap_t + 7.1 mm + bead_d / 2 - r], [2.7 mm, cap_t + 9.2 mm], [0, cap_t + 9.2 mm]])
+    half = polygon([[0, cap_t - 0.5 mm], [r, cap_t - 0.5 mm], [r, cap_t + 7 mm], [bead_d / 2, cap_t + 7 mm + bead_d / 2 - r], [bead_d / 2, cap_t + 7.3 mm + bead_d / 2 - r], [2.7 mm, cap_t + 9.2 mm], [0, cap_t + 9.2 mm]])
   }
   // why: solid at the user's choice, because the first cap's four thin legs broke; the bead is forced through the hole and catches in the groove
   post = revolve(post_section, axis: y)
