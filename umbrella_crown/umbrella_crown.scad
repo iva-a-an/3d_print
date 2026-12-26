@@ -9,7 +9,7 @@ pole_1 = 11.86;    // inside, pair 1 (the walls the pin goes through)
 pole_2 = 12.20;    // inside, pair 2
 pole_3 = 12.40;    // inside, pair 3
 pole_4 = 12.20;    // inside, pair 4
-play = 0.30;       // stem is this much smaller than the pole (bigger = looser)
+play = 0.15;       // stem is this much smaller than the pole (bigger = looser). 0.30 test print was a little loose
 stem_len = 14.4;   // stem length inside the pole
 pin_down = 3.7;    // pole edge to the middle of the pin
 pin_d = 2.1;       // pin hole (the pin is 1.88)

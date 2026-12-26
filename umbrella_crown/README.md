@@ -2,7 +2,9 @@
 
 Replacement for the broken plastic crown at the top of a 10-rib umbrella. The crown holds the rib ends on their wire and is pinned into the 8-sided pole. A clip-on cap replaces the old screw-in mushroom cap and clamps the fabric.
 
-**Not test-printed yet.** Print the fit test first.
+**Fit test printed once:** the 8-sided shape was right, but the stem was a little loose at 0.30 mm smaller than the pole. It is now 0.15 mm smaller. The crown and cap have not been printed yet.
+
+The fit test's stem is 10 mm long. The crown's is 14.4 mm.
 
 ## Files
 | File | What it is |
@@ -21,7 +23,7 @@ The STLs are in mm and already the right way up for printing, with no supports.
 - Temperatures, fan and enclosure: see `../hydroponic/asa_print_settings.md`
 
 ## Trying the fit
-1. Slide the fit test into the pole. The notch marks the pin side: line it up with the pin holes. The stem is 0.3 mm smaller than each pole reading. If it's tight or loose, change `play` in `umbrella_crown.scad`.
+1. Slide the fit test into the pole. The notch marks the pin side: line it up with the pin holes. The stem is 0.15 mm smaller than each pole reading. If it's tight or loose, change `play` in `umbrella_crown.scad`.
 2. The pole edge should sit on the step, with the pin holes in line. If they don't line up, change `pin_down`.
 3. Clip the cap into the socket underneath, with the fabric in between. If it's too loose or too tight, change `bead_d`.
 
