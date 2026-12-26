@@ -10,7 +10,8 @@ Replacement for the broken plastic crown at the top of a 10-rib umbrella. The cr
 | `umbrella_fit_test.stl` | Print first. Checks the pole fit, the pin hole and the cap clip |
 | `umbrella_crown.stl` | The crown |
 | `umbrella_clip_cap.stl` | The cap |
-| `source/` | Editable model (Partdown text). All sizes are `param` lines in `crown.part` and `cap.part` |
+| `umbrella_crown.scad` | Editable OpenSCAD model of all three parts. Set `part` at the top to `crown`, `cap` or `fit_test`, then render and export |
+| `source/` | The same model in Partdown, used by the online 3D design |
 
 The STLs are in mm and already the right way up for printing, with no supports.
 
@@ -20,9 +21,9 @@ The STLs are in mm and already the right way up for printing, with no supports.
 - Temperatures, fan and enclosure: see `../hydroponic/asa_print_settings.md`
 
 ## Trying the fit
-1. Slide the fit test into the pole. The notch marks the pin side: line it up with the pin holes. The stem is 0.3 mm smaller than each pole reading. If it's tight or loose, change `play` in `crown.part`.
+1. Slide the fit test into the pole. The notch marks the pin side: line it up with the pin holes. The stem is 0.3 mm smaller than each pole reading. If it's tight or loose, change `play` in `umbrella_crown.scad`.
 2. The pole edge should sit on the step, with the pin holes in line. If they don't line up, change `pin_down`.
-3. Clip the cap into the socket underneath, with the fabric in between. If it's too loose or too tight, change `bead_d` in `cap.part`.
+3. Clip the cap into the socket underneath, with the fabric in between. If it's too loose or too tight, change `bead_d`.
 
 ## Measurements (mm)
 | What | Value |
