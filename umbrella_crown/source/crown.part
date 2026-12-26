@@ -1,0 +1,75 @@
+partdown 3
+part "Crown" {
+  material "ASA" (density: 1070 kg/m3)
+  color "#26282b"
+  made by print(walls: 5, infill: 100, layer: 0.16 mm)
+  or made by print(process: "SLS"), material "PA12"
+
+  param plate_d = 21.3 mm in 18..26 mm "Plate diameter"
+  param plate_t = 1.4 mm in 1..3 mm "Plate thickness"
+  param fin_h = 6.2 mm in 5..9 mm "Fin height"
+  param slot_w = 3 mm in 2.5..4 mm "Rib slot width"
+  param groove_z = 3.5 mm in 1.6..5 mm "Wire groove above plate"
+  param groove_deep = 1.45 mm in 1..2 mm "Wire groove depth"
+  param pole_1 = 11.86 mm in 10..14 mm "Pole inside, pair 1 (pin walls)"
+  param pole_2 = 12.2 mm in 10..14 mm "Pole inside, pair 2"
+  param pole_3 = 12.4 mm in 10..14 mm "Pole inside, pair 3"
+  param pole_4 = 12.2 mm in 10..14 mm "Pole inside, pair 4"
+  param play = 0.3 mm in 0..0.8 mm "Stem smaller than pole by"
+  param stem_len = 14.4 mm in 8..20 mm "Stem length inside pole"
+  param pin_down = 3.7 mm in 2..10 mm "Pole edge to pin middle"
+  param pin_d = 2.1 mm in 1.5..3 mm "Pin hole"
+
+  // rough: the pole edge is taken to rest on the fin tips
+  let seat_z = plate_t + fin_h
+
+  sketch plate_plan on xy { disc = circle(d: plate_d) }
+  // The round plate that the fabric lies on; printed face down
+  plate = extrude(plate_plan, plate_t)
+
+  sketch fin_plan on xy {
+    disc = circle(d: plate_d)
+    one = rect(10 mm, slot_w, center: [11.2 mm, 0])
+    slots = one + turn(one, 33.5 deg) + turn(one, -33.5 deg) + turn(one, 67 deg) + turn(one, -67 deg)
+    outline = disc - slots - turn(slots, 180 deg)
+  }
+  // why: slots are 3 wide for 2.5 ribs so the fins keep a thicker root than the old part
+  // Ten fins with a slot for each rib, spaced as on the old part
+  fins = extrude(fin_plan, seat_z)
+
+  sketch stem_plan on xy(seat_z) {
+    a = rect(pole_1 - play, 30 mm)
+    b = rect(pole_2 - play, 30 mm, turn: 45 deg)
+    c = rect(30 mm, pole_3 - play)
+    d = rect(pole_4 - play, 30 mm, turn: 135 deg)
+    outline = round(a & b & c & d, 0.4 mm)
+  }
+  // Eight-sided stem, longer than the old one so it holds well past the pin
+  stem = extrude(stem_plan, stem_len)
+  stem_tip = chamfer(edges(stem.end, stem.sides), 0.8 mm)
+
+  let gr = plate_d / 2 - groove_deep
+  let gz = plate_t + groove_z
+  sketch groove_section on xz {
+    notch = polygon([[gr, gz], [gr + 4 mm, gz], [gr + 4 mm, gz + 1.1 mm + 4 mm * 0.48], [gr, gz + 1.1 mm]])
+  }
+  // Groove for the wire, with a sloped roof that prints without support
+  wire_groove = cut(groove_section, axis: y)
+
+  sketch knot_plan on xy(seat_z) { knot = rect(2.2 mm, 6 mm, center: [0, plate_d / 2 - 2.3 mm + 3 mm]) }
+  // Pocket that hides the wire knot
+  knot_pocket = cut(knot_plan, depth: fin_h - 1 mm)
+
+  sketch socket_section on xz {
+    half = polygon([[0, 0], [3.65 mm, 0], [3.25 mm, 0.4 mm], [3.25 mm, 6 mm], [3.65 mm, 6.4 mm], [3.65 mm, 7.4 mm], [3.25 mm, 7.8 mm], [3.25 mm, 8.8 mm], [0, 8.8 mm]])
+  }
+  // Socket that the cap clips into; it stops above the pin so the pin runs through solid plastic
+  socket = cut(socket_section, axis: y)
+
+  frame pin_side = place(origin: [plate_d, 0, seat_z + pin_down], z: [1, 0, 0])
+  // Hole for the metal pin that locks the stem in the pole
+  pin_hole = hole(pin_side, at: [0, 0], d: pin_d)
+
+  frame face_up = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame print_bed = place(plate.bottom, at: [0, 0])
+}

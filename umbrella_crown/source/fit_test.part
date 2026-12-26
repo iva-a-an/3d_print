@@ -1,0 +1,35 @@
+partdown 3
+part "Fit test" {
+  use crown = part("crown.part")
+  material "ASA" (density: 1070 kg/m3)
+  color "#c8632f"
+  made by print(walls: 5, infill: 100, layer: 0.16 mm)
+  or made by print(process: "SLS"), material "PA12"
+
+  let play = crown.play
+  sketch base_plan on xy { disc = circle(d: 16 mm) }
+  // Same height as the crown's plate and fins, so the pole edge rests on it
+  base = extrude(base_plan, crown.seat_z)
+  sketch stem_plan on xy(crown.seat_z) {
+    a = rect(crown.pole_1 - play, 30 mm)
+    b = rect(crown.pole_2 - play, 30 mm, turn: 45 deg)
+    c = rect(30 mm, crown.pole_3 - play)
+    d = rect(crown.pole_4 - play, 30 mm, turn: 135 deg)
+    outline = round(a & b & c & d, 0.4 mm)
+  }
+  // Same stem as the crown, a little shorter
+  stem = extrude(stem_plan, 10 mm)
+  stem_tip = chamfer(edges(stem.end, stem.sides), 0.8 mm)
+  sketch socket_section on xz {
+    half = polygon([[0, 0], [3.65 mm, 0], [3.25 mm, 0.4 mm], [3.25 mm, 6 mm], [3.65 mm, 6.4 mm], [3.65 mm, 7.4 mm], [3.25 mm, 7.8 mm], [3.25 mm, 8.8 mm], [0, 8.8 mm]])
+  }
+  // Same socket as the crown, to try the cap
+  socket = cut(socket_section, axis: y)
+  frame pin_side = place(origin: [20 mm, 0, crown.seat_z + crown.pin_down], z: [1, 0, 0])
+  pin_hole = hole(pin_side, at: [0, 0], d: crown.pin_d)
+  sketch mark_plan on xz { notch = rect(1.2 mm, 1.6 mm, center: [8 mm, crown.seat_z]) }
+  // Notch on the pin side, to show which way round it goes
+  pin_mark = cut(mark_plan, depth: 2 mm, both: true)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(base.bottom, at: [0, 0])
+}
