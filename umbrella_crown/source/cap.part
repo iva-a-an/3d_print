@@ -8,6 +8,7 @@ part "Solid cap" {
   param cap_d = 21.3 mm in 16..28 mm "Cap diameter"
   param cap_t = 2.2 mm in 1.6..4 mm "Cap thickness"
   param post_d = 6.2 mm in 5.5..6.4 mm "Post diameter"
+  param bead_d = 6.8 mm in 6.5..7.1 mm "Bead width (bigger is tighter)"
 
   sketch disc_plan on xy { disc = circle(d: cap_d) }
   // Low round cap, printed top face down
@@ -20,19 +21,15 @@ part "Solid cap" {
 
   let r = post_d / 2
   sketch post_section on xz {
-    half = polygon([[0, cap_t - 0.5 mm], [r, cap_t - 0.5 mm], [r, cap_t + 8.5 mm], [r - 0.6 mm, cap_t + 9.1 mm], [0, cap_t + 9.1 mm]])
+    half = polygon([[0, cap_t - 0.5 mm], [r, cap_t - 0.5 mm], [r, cap_t + 6.8 mm], [bead_d / 2, cap_t + 6.8 mm + bead_d / 2 - r], [bead_d / 2, cap_t + 7.1 mm + bead_d / 2 - r], [2.7 mm, cap_t + 9.2 mm], [0, cap_t + 9.2 mm]])
   }
-  // why: solid, because the first cap's four thin legs broke; ASA can't flex enough to snap in, so this one is glued
+  // why: solid at the user's choice, because the first cap's four thin legs broke; the bead is forced through the hole and catches in the groove
   post = revolve(post_section, axis: y)
   root = fillet(edges(disc.top, post, concave), 0.4 mm)
 
-  sketch ring_section on xz { rings = repeat(ngon(4, across: 0.5 mm, center: [r, cap_t + 2.5 mm]), at: [[0, 0], [0, 2 mm], [0, 4 mm]]) }
-  // Rings that give the glue something to hold
-  glue_rings = cut(ring_section, axis: y)
-
-  sketch vent_plan on xy(cap_t + 9.1 mm) { vents = rect(1.5 mm, 1.2 mm, center: [r + 0.25 mm, 0]) + rect(1.5 mm, 1.2 mm, center: [-r - 0.25 mm, 0]) }
-  // Two small grooves that let trapped air and extra glue out
-  vents = cut(vent_plan, depth: 7.6 mm)
+  sketch vent_plan on xy(cap_t + 9.3 mm) { vents = rect(10 mm, 2 mm) + rect(2 mm, 10 mm) - circle(r: r - 0.4 mm) }
+  // Gaps in the bead, so it goes in more easily and lets trapped air out
+  vents = cut(vent_plan, depth: 3.1 mm)
 
   frame seat = place(origin: [0, 0, cap_t], z: [0, 0, 1], x: [1, 0, 0])
   frame print_bed = place(disc.bottom, at: [0, 0])

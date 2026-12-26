@@ -1,9 +1,8 @@
-// Umbrella crown, solid caps and fit test
-// The first cap had four thin clip legs, and they broke. The caps are now solid.
+// Umbrella crown, solid cap and fit test. Everything is ASA.
 // Set "part" below, render (F6), then export the STL.
 // Every part is drawn the way up it prints. All sizes in mm.
 
-part = "crown";   // [crown, cap, cap_tpu, fit_test, all]
+part = "crown";   // [crown, caps, cap, fit_test, all]
 
 /* [Pole] */
 pole_1 = 11.86;    // inside, pair 1 (the walls the pin goes through)
@@ -32,8 +31,9 @@ knot_deep = 2.3;
 cap_d = 21.3;
 cap_t = 2.2;
 post_d = 6.2;      // the hole in the crown is 6.5
-bead_d = 7.2;      // TPU cap only: snap bead (bigger grips harder, the groove in the crown is 7.3)
-bead_z = 6.8;      // TPU cap only: cap underside to the bead (smaller squeezes the fabric harder)
+bead_d = 6.8;      // bead that is forced through the hole (bigger = tighter). The groove behind it is 7.3
+bead_z = 6.8;      // cap underside to the bead (smaller squeezes the fabric harder)
+bead_sizes = [6.7, 6.8, 6.9];  // the three caps on the "caps" plate, marked with 1, 2 and 3 dimples
 
 /* [Hidden] */
 $fn = 128;
@@ -98,36 +98,44 @@ module crown() {
   }
 }
 
-// Solid cap that fits the socket in the crown.
-// snap = false: for ASA. Plain post with glue rings; solid ASA can't snap in, so it has to be glued.
-// snap = true: optional, for TPU only. The bead squeezes through the hole and springs out in the crown's groove.
-module cap(snap = false) {
+// Same cap as the first version, but solid instead of split into four legs (those broke).
+// Pressed in without glue: the bead is forced through the hole and catches in the crown's groove.
+// marks = number of dimples under the disc, to tell the sizes apart
+module cap(bead = bead_d, marks = 0) {
   c = 1.2;  // edge chamfer
   r = post_d / 2;
-  cylinder(d1 = cap_d - 2 * c, d2 = cap_d, h = c);
-  translate([0, 0, c - e]) cylinder(d = cap_d, h = cap_t - c + e);
+  difference() {
+    union() {
+      cylinder(d1 = cap_d - 2 * c, d2 = cap_d, h = c);
+      translate([0, 0, c - e]) cylinder(d = cap_d, h = cap_t - c + e);
+    }
+    if (marks > 0) for (i = [0 : marks - 1])
+      rotate(i * 25) translate([6, 0, cap_t - 0.5]) cylinder(d = 1.4, h = 2, $fn = 24);
+  }
   // Ridge that bites the fabric
   translate([0, 0, cap_t - e]) difference() {
     cylinder(d = 18.8, h = 0.4 + e);
     translate([0, 0, -1]) cylinder(d = 16.8, h = 3);
   }
-  // Solid post
-  difference() {
-    translate([0, 0, cap_t]) rotate_extrude()
-      difference() {
-        if (snap)
-          polygon([[0, -0.5], [r + 0.4, -0.5], [r + 0.4, 0], [r, 0.4], [r, bead_z],
-                   [bead_d / 2, bead_z + bead_d / 2 - r], [bead_d / 2, 7.7], [2.4, 9.2], [0, 9.2]]);
-        else
-          polygon([[0, -0.5], [r + 0.4, -0.5], [r + 0.4, 0], [r, 0.4], [r, 8.5], [r - 0.6, 9.1], [0, 9.1]]);
-        translate([r + 0.4, 0.4]) circle(r = 0.4, $fn = 48);  // rounded root
-        // Rings that hold the glue
-        if (!snap) for (z = [2.5, 4.5, 6.5]) translate([r, z]) circle(r = 0.35, $fn = 4);
-      }
-    // Two small grooves that let trapped air (or extra glue) out
-    for (x = [-1, 1]) translate([x * (r + 0.1), 0, cap_t + 1.5]) cylinder(d = 1.2, h = 10, $fn = 24);
-    if (snap) for (x = [-1, 1]) translate([x * (r + 0.1) - (x < 0 ? 1.5 : 0), -0.6, cap_t + 1.5]) cube([1.5, 1.2, 10]);
+  // Solid post with a rounded root
+  translate([0, 0, cap_t]) rotate_extrude() difference() {
+    polygon([[0, -0.5], [r + 0.4, -0.5], [r + 0.4, 0], [r, 0.4], [r, 8.2], [2.7, 9.2], [0, 9.2]]);
+    translate([r + 0.4, 0.4]) circle(r = 0.4, $fn = 48);
   }
+  // Bead in four pieces, so it goes in more easily and lets trapped air out
+  translate([0, 0, cap_t]) difference() {
+    rotate_extrude()
+      polygon([[0, bead_z], [r, bead_z], [bead / 2, bead_z + bead / 2 - r], [bead / 2, bead_z + bead / 2 - r + 0.3], [2.7, 9.2], [0, 9.2]]);
+    for (a = [0, 90]) rotate(a) difference() {
+      translate([-5, -1, 6]) cube([10, 2, 4]);
+      translate([0, 0, 5]) cylinder(r = r - 0.4, h = 6);
+    }
+  }
+}
+
+// Three caps, from loosest to tightest
+module caps() {
+  for (i = [0 : 2]) translate([i * 26, 0, 0]) cap(bead_sizes[i], i + 1);
 }
 
 // Same stem, pin hole and socket as the crown, but quick to print
@@ -145,12 +153,11 @@ module fit_test() {
 }
 
 if (part == "crown") crown();
+else if (part == "caps") caps();
 else if (part == "cap") cap();
-else if (part == "cap_tpu") cap(snap = true);
 else if (part == "fit_test") fit_test();
 else {
   crown();
   translate([28, 0, 0]) cap();
-  translate([54, 0, 0]) cap(snap = true);
-  translate([80, 0, 0]) fit_test();
+  translate([54, 0, 0]) fit_test();
 }
