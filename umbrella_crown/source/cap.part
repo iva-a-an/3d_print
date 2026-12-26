@@ -1,13 +1,13 @@
 partdown 3
-part "Clip-on cap" {
+part "Solid cap" {
   material "ASA" (density: 1070 kg/m3)
   color "#26282b"
-  made by print(walls: 4, infill: 100, layer: 0.12 mm)
+  made by print(walls: 4, infill: 100, layer: 0.16 mm)
   or made by print(process: "SLS"), material "PA12"
 
   param cap_d = 21.3 mm in 16..28 mm "Cap diameter"
   param cap_t = 2.2 mm in 1.6..4 mm "Cap thickness"
-  param bead_d = 7.1 mm in 6.7..7.3 mm "Clip width (bigger grips harder)"
+  param post_d = 6.2 mm in 5.5..6.4 mm "Post diameter"
 
   sketch disc_plan on xy { disc = circle(d: cap_d) }
   // Low round cap, printed top face down
@@ -18,16 +18,21 @@ part "Clip-on cap" {
   // Ridge that bites the fabric
   ridge = extrude(ridge_plan, 0.4 mm)
 
-  sketch clip_section on xz {
-    half = polygon([[0, cap_t - 0.5 mm], [3.1 mm, cap_t - 0.5 mm], [3.1 mm, cap_t + 6.9 mm], [bead_d / 2, cap_t + 6.9 mm + bead_d / 2 - 3.1 mm], [bead_d / 2, cap_t + 7.85 mm], [2.7 mm, cap_t + 9.2 mm], [0, cap_t + 9.2 mm]])
+  let r = post_d / 2
+  sketch post_section on xz {
+    half = polygon([[0, cap_t - 0.5 mm], [r, cap_t - 0.5 mm], [r, cap_t + 8.5 mm], [r - 0.6 mm, cap_t + 9.1 mm], [0, cap_t + 9.1 mm]])
   }
-  // Clip post with a bead that snaps into the crown
-  clip = revolve(clip_section, axis: y)
-  root = fillet(edges(disc.top, clip, concave), 0.4 mm)
+  // why: solid, because the first cap's four thin legs broke; ASA can't flex enough to snap in, so this one is glued
+  post = revolve(post_section, axis: y)
+  root = fillet(edges(disc.top, post, concave), 0.4 mm)
 
-  sketch split_plan on xy(cap_t + 9.2 mm) { gaps = circle(d: 3.8 mm) + rect(1.2 mm, 10 mm) + rect(10 mm, 1.2 mm) }
-  // Splits the post into four legs that can bend
-  legs = cut(split_plan, depth: 8.4 mm)
+  sketch ring_section on xz { rings = repeat(ngon(4, across: 0.5 mm, center: [r, cap_t + 2.5 mm]), at: [[0, 0], [0, 2 mm], [0, 4 mm]]) }
+  // Rings that give the glue something to hold
+  glue_rings = cut(ring_section, axis: y)
+
+  sketch vent_plan on xy(cap_t + 9.1 mm) { vents = rect(1.5 mm, 1.2 mm, center: [r + 0.25 mm, 0]) + rect(1.5 mm, 1.2 mm, center: [-r - 0.25 mm, 0]) }
+  // Two small grooves that let trapped air and extra glue out
+  vents = cut(vent_plan, depth: 7.6 mm)
 
   frame seat = place(origin: [0, 0, cap_t], z: [0, 0, 1], x: [1, 0, 0])
   frame print_bed = place(disc.bottom, at: [0, 0])

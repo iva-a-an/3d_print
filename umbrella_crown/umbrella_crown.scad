@@ -1,8 +1,9 @@
-// Umbrella crown, clip-on cap and fit test
+// Umbrella crown, solid caps and fit test
+// The first cap had four thin clip legs, and they broke. The caps are now solid.
 // Set "part" below, render (F6), then export the STL.
 // Every part is drawn the way up it prints. All sizes in mm.
 
-part = "crown";   // [crown, cap, fit_test, all]
+part = "crown";   // [crown, cap, cap_tpu, fit_test, all]
 
 /* [Pole] */
 pole_1 = 11.86;    // inside, pair 1 (the walls the pin goes through)
@@ -30,7 +31,9 @@ knot_deep = 2.3;
 /* [Cap] */
 cap_d = 21.3;
 cap_t = 2.2;
-bead_d = 7.1;      // clip width (bigger grips harder)
+post_d = 6.2;      // the hole in the crown is 6.5
+bead_d = 7.2;      // TPU cap only: snap bead (bigger grips harder, the groove in the crown is 7.3)
+bead_z = 6.8;      // TPU cap only: cap underside to the bead (smaller squeezes the fabric harder)
 
 /* [Hidden] */
 $fn = 128;
@@ -95,8 +98,12 @@ module crown() {
   }
 }
 
-module cap() {
+// Solid cap that fits the socket in the crown.
+// snap = false: for ASA. Plain post with glue rings; solid ASA can't snap in, so it has to be glued.
+// snap = true: optional, for TPU only. The bead squeezes through the hole and springs out in the crown's groove.
+module cap(snap = false) {
   c = 1.2;  // edge chamfer
+  r = post_d / 2;
   cylinder(d1 = cap_d - 2 * c, d2 = cap_d, h = c);
   translate([0, 0, c - e]) cylinder(d = cap_d, h = cap_t - c + e);
   // Ridge that bites the fabric
@@ -104,19 +111,22 @@ module cap() {
     cylinder(d = 18.8, h = 0.4 + e);
     translate([0, 0, -1]) cylinder(d = 16.8, h = 3);
   }
-  // Clip post, split into four legs
+  // Solid post
   difference() {
     translate([0, 0, cap_t]) rotate_extrude()
       difference() {
-        polygon([[0, -0.5], [3.5, -0.5], [3.5, 0], [3.1, 0.4], [3.1, 6.9],
-                 [bead_d / 2, 6.9 + bead_d / 2 - 3.1], [bead_d / 2, 7.85], [2.7, 9.2], [0, 9.2]]);
-        translate([3.5, 0.4]) circle(r = 0.4, $fn = 48);  // rounded root
+        if (snap)
+          polygon([[0, -0.5], [r + 0.4, -0.5], [r + 0.4, 0], [r, 0.4], [r, bead_z],
+                   [bead_d / 2, bead_z + bead_d / 2 - r], [bead_d / 2, 7.7], [2.4, 9.2], [0, 9.2]]);
+        else
+          polygon([[0, -0.5], [r + 0.4, -0.5], [r + 0.4, 0], [r, 0.4], [r, 8.5], [r - 0.6, 9.1], [0, 9.1]]);
+        translate([r + 0.4, 0.4]) circle(r = 0.4, $fn = 48);  // rounded root
+        // Rings that hold the glue
+        if (!snap) for (z = [2.5, 4.5, 6.5]) translate([r, z]) circle(r = 0.35, $fn = 4);
       }
-    translate([0, 0, cap_t + 0.8]) {
-      cylinder(d = 3.8, h = 10);
-      translate([-0.6, -5, 0]) cube([1.2, 10, 10]);
-      translate([-5, -0.6, 0]) cube([10, 1.2, 10]);
-    }
+    // Two small grooves that let trapped air (or extra glue) out
+    for (x = [-1, 1]) translate([x * (r + 0.1), 0, cap_t + 1.5]) cylinder(d = 1.2, h = 10, $fn = 24);
+    if (snap) for (x = [-1, 1]) translate([x * (r + 0.1) - (x < 0 ? 1.5 : 0), -0.6, cap_t + 1.5]) cube([1.5, 1.2, 10]);
   }
 }
 
@@ -136,9 +146,11 @@ module fit_test() {
 
 if (part == "crown") crown();
 else if (part == "cap") cap();
+else if (part == "cap_tpu") cap(snap = true);
 else if (part == "fit_test") fit_test();
 else {
   crown();
   translate([28, 0, 0]) cap();
-  translate([54, 0, 0]) fit_test();
+  translate([54, 0, 0]) cap(snap = true);
+  translate([80, 0, 0]) fit_test();
 }
