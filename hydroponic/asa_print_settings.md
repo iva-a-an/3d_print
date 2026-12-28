@@ -30,3 +30,15 @@ Import: File → Import → Import Configs. Model: `end_cap_68mm_22.6mm_fitting.
 | Volumetric limit | Filament → Filament → Volumetric speed limitation → Max volumetric speed | 10 mm³/s |
 
 Door and lid closed; heat the bed 10-15 min first; let the plate cool with the door shut. Ventilate the room.
+
+## Drain elbow (`drain_elbow_22.6mm_hole_19mm_hose`)
+Filament preset `NFT Cap - ASA` for the ASA parts. Test-sliced in Orca 2.4.0, no warnings. Not print-tested yet.
+
+| Part | Material | Process preset | Time / weight |
+|---|---|---|---|
+| elbow | ASA | `NFT Drain Elbow - ASA tree supports 0.20mm` | 2 h, 29 g |
+| vent | ASA | `NFT Cap - ASA watertight 0.20mm` | 20 min, 2 g |
+| nut | ASA | `NFT Cap - ASA watertight 0.20mm` | 7 min, 2 g |
+| gasket | TPU 95A | `X300 Case - TPU parts 0.20mm` | under 1 g of TPU |
+
+Keep the elbow tilted 45° as it loads. Supports: Process → Support → Enable support On, Type tree(auto), Threshold angle 50, On build plate only On.
