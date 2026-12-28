@@ -32,14 +32,14 @@ Import: File → Import → Import Configs. Model: `end_cap_68mm_22.6mm_fitting.
 Door and lid closed; heat the bed 10-15 min first; let the plate cool with the door shut. Ventilate the room.
 
 ## Drain elbow (`drain_elbow_22.6mm_hole_19mm_hose`)
-Pushes straight into the rubber grommet in the cap: no nut, no gasket. Everything is ASA with the filament preset `NFT Cap - ASA`. Not sliced or print-tested yet.
+Pushes straight into the rubber grommet in the cap: no nut, no gasket. Everything is ASA with the filament preset `NFT Cap - ASA`. Test-sliced in Orca 2.4.0, no warnings. Not print-tested yet.
 
-| Part | Process preset | Weight |
+| Part | Process preset | Time / weight |
 |---|---|---|
-| grommet_test (print first) | `NFT Cap - ASA watertight 0.20mm` | 5 g |
-| elbow | `NFT Drain Elbow - ASA tree supports 0.20mm` | 18 g plus supports |
-| vent | `NFT Cap - ASA watertight 0.20mm` | 2 g |
+| grommet_test (print first) | `NFT Cap - ASA watertight 0.20mm` | 25 min, 5 g |
+| elbow | `NFT Drain Elbow - ASA tree supports 0.20mm` | 1 h 50 min, 27 g with supports |
+| vent | `NFT Cap - ASA watertight 0.20mm` | 20 min, 2 g |
 
 Keep the elbow tilted as it loads, with the grommet end up. Supports: Process → Support → Enable support On, Type tree(auto), Threshold angle **42**, On build plate only On. In the preview, check that no support touches the smooth grommet end, since that is what seals.
 
-If the fit is wrong, change `seal_d` (19.6): bigger is tighter.
+If the fit is wrong, change `seal_d` (20.0): bigger is tighter. Measured: shop fitting 18.8 outside (a bit loose), 15.55 inside; grommet rubber 2 mm, squeezes to 1 mm.

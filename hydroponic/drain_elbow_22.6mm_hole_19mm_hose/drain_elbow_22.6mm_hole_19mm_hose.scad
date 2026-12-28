@@ -13,9 +13,9 @@
 part = "assembled"; // [assembled, section, elbow, vent, grommet_test]
 
 /* [Grommet end] */
-seal_d      = 19.6;  // the smooth part inside the grommet (bigger = tighter). A 19 mm top-hat grommet is about 18 inside
+seal_d      = 20.0;  // the smooth part inside the grommet (bigger = tighter). The shop fitting is 18.8 and a bit loose
 seal_l      = 13;    // length of the smooth part, from the collar
-lip_d       = 20.4;  // low lip behind the grommet that stops the elbow sliding out
+lip_d       = 20.6;  // squeezes the rubber to 1 mm on the way in; low lip behind the grommet that stops the elbow sliding out
 tip_d       = 18.2;  // start of the lead-in
 lead_l      = 5;     // length of the lead-in
 bore        = 16.4;  // water passage in the grommet end and the bend
@@ -25,6 +25,7 @@ collar_t    = 4;
 /* [Cap] */
 hole_d      = 22.6;  // hole in the cap, viewing only
 cap_wall    = 2.0;
+grommet_wall = 2.0;  // rubber thickness inside the hole, relaxed (squeezes to about 1 mm)
 brim_t      = 2.5;   // grommet flange outside the cap
 
 /* [Bend] */
@@ -44,7 +45,7 @@ vent_top    = 45;    // top of the vent above the hole centre (must be above the
 hose_id     = 19;
 barb_root   = 18.6;
 barb_peak   = 20.4;
-barb_bore   = 15.4;  // as wide as the hose barb allows
+barb_bore   = 15.6;  // as wide as the hose barb allows (the shop fitting is 15.55)
 barb_len    = 8;
 barbs       = 3;
 neck        = 9;     // from the end of the bend to the hose stop
@@ -59,7 +60,8 @@ ax     = bx + bend_r;           // axis of the hose and vent
 z_stop = -bend_r - neck;        // hose stops here
 z_end  = z_stop - barbs*barb_len;
 
-assert(lip_d < hole_d - 1.5, "lip too big for the grommet");
+assert((hole_d - lip_d)/2 >= 0.99, "lip too big for the grommet");
+assert(tip_d < hole_d - 2*grommet_wall, "tip will not start in the grommet");
 
 module along_x() rotate([0, 90, 0]) children();
 
