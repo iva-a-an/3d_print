@@ -18,7 +18,7 @@ The STLs are in mm and already the right way up for printing, with no supports.
 ## Printing
 - ASA, 100 % infill, 0.16 mm layers
 - Crown and fit test: 5 walls. Cap: 4 walls
-- ASA temperatures, fan and enclosure: see `../hydroponic/asa_print_settings.md`
+- ASA temperatures, fan and enclosure: see `orca_profiles/` (settings explained in `../hydroponic/orca_profiles/asa_print_settings.md`)
 
 ## Trying the fit
 1. Slide the fit test into the pole. The notch marks the pin side: line it up with the pin holes. The stem is 0.15 mm smaller than each pole reading. If it's tight or loose, change `play` in `umbrella_crown.scad`.
