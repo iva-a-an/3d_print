@@ -1,0 +1,98 @@
+partdown 3
+part "Measuring chamber" {
+  material "PETG"
+  color "#dfeeea"
+  made by print(walls: 5, infill: 100, in_place: true)
+  or made by print(process: "SLA"), material "Clear resin" (density: 1180 kg/m3), warning "The ring is captive, so resin has to drain from round it"
+
+  param dose = 20 mL in 15..25 mL "Dose"
+  param neck_thread_d = 24.7 mm in 24..26 mm "Bottle neck, across the threads"
+  param tube_d = 6 mm in 5.5..6.5 mm "Dip tube, outside"
+  // why: under about 5 mm, air can't slip past the liquid, so a tipped bottle shouldn't trickle
+  param pipe_bore_d = 4 mm in 3.5..4.5 mm "Pipe bore"
+  param letter: count = 0 in 0..1 "0 for A, 1 for B"
+
+  // The chamber is wider than the neck, so the ring is printed round the waist below it
+  let foot_r = neck_thread_d / 2 - 1.15 mm
+  let waist_r = 8.6 mm
+  let flare_z = 22 mm
+  let floor_z = 25.5 mm
+  let inner_r = 15.5 mm
+  let outer_r = 17.3 mm
+  let pipe_r = 3.6 mm
+  let pipe_y = 4.3 mm
+  // Room in the sloping floor, then the floor area beside the pipe and its rib above that
+  let funnel_top = floor_z + 6.5 mm
+  let funnel_room = 2875 mm3
+  let clear_area = 701.9 mm2
+  let sill = funnel_top + (dose - funnel_room) / clear_area
+  let shoulder = sill + 9 mm
+  let neck = shoulder + 22 mm
+  let spout_y = -8 mm
+
+  // Turned outline: flat foot that seals on the washer, slim waist, then the clear chamber
+  sketch outside_plan on xz { half = polygon([[0, 0], [foot_r - 0.4 mm, 0], [foot_r, 0.4 mm], [foot_r, 2.5 mm], [waist_r, 2.5 mm + foot_r - waist_r], [waist_r, flare_z], [outer_r, flare_z + outer_r - waist_r], [outer_r, shoulder], [0, shoulder]]) }
+  chamber = revolve(outside_plan, axis: y)
+
+  // Leans forward so the last drop runs to the spout
+  sketch shoulder_low on xy(shoulder) { disc = circle(r: outer_r) }
+  sketch shoulder_high on xy(neck) { disc = circle(r: 7.5 mm, center: [0, spout_y]) }
+  shoulder_wall = loft([shoulder_low, shoulder_high], leave: [0, 0, 1], arrive: [0, 0, 1])
+
+  // A short round spout
+  sketch spout_plan on xy(neck) { disc = circle(r: 7.5 mm, center: [0, spout_y]) }
+  spout = extrude(spout_plan, 9 mm)
+
+  // Hollows the chamber from the spout down, with a sloping floor
+  sketch mouth_plan on xy(neck + 9 mm) { disc = circle(r: 5.5 mm, center: [0, spout_y]) }
+  mouth = cut(mouth_plan, depth: 9 mm)
+  sketch room_low on xy(shoulder) { disc = circle(r: inner_r) }
+  sketch room_high on xy(neck) { disc = circle(r: 5.5 mm, center: [0, spout_y]) }
+  room_top = cut(loft: [room_low, room_high], leave: [0, 0, 1], arrive: [0, 0, 1])
+  sketch room_plan on xz { half = polygon([[0, floor_z], [9 mm, floor_z], [inner_r, funnel_top], [inner_r, shoulder], [0, shoulder]]) }
+  room = cut(room_plan, axis: y)
+
+  // The pipe the feed comes up, closed on top so a hard squeeze shouldn't jet at the spout
+  sketch pipe_plan on xz(-pipe_y) { half = polygon([[0, floor_z - 1 mm], [pipe_r, floor_z - 1 mm], [pipe_r, sill + 7 mm], [1.6 mm, sill + 9 mm], [0, sill + 9 mm]]) }
+  pipe = revolve(pipe_plan, axis: y)
+
+  // A thin rib ties the tall pipe to the back wall
+  sketch rib_plan on yz { web = polygon([[pipe_y, floor_z - 1 mm], [10 mm, floor_z - 1 mm], [inner_r + 0.8 mm, funnel_top - 1.2 mm], [inner_r + 0.8 mm, sill - 4 mm], [pipe_y, sill - 4 mm]]) }
+  pipe_rib = extrude(rib_plan, 1.6 mm, both: true)
+
+  // why: a taper from 5.8 to 6.4 mm wedges a soft tube tight even if the print or tube is a little off size
+  tube_socket = hole(chamber.bottom, at: [0, -pipe_y], d: tube_d - 0.2 mm, depth: 14 mm, draft: 1.2 deg)
+
+  // The way up, narrowing above the dip tube
+  sketch bore_plan on xz(-pipe_y) { half = polygon([[0, 12 mm], [2.4 mm, 12 mm], [2.4 mm, 14 mm], [pipe_bore_d / 2, 16.4 mm - pipe_bore_d / 2], [pipe_bore_d / 2, sill + 5 mm], [0, sill + 5 mm + pipe_bore_d / 2]]) }
+  pipe_bore = cut(bore_plan, axis: y)
+
+  // Extra feed drains back through these side windows, and that sets the dose
+  sketch window_plan on yz { slot = polygon([[pipe_y - 1.8 mm, sill], [pipe_y + 1.8 mm, sill], [pipe_y + 1.8 mm, sill + 3.4 mm], [pipe_y, sill + 5.2 mm], [pipe_y - 1.8 mm, sill + 3.4 mm]]) }
+  windows = cut(window_plan, depth: 12 mm, both: true)
+
+  // A thin outer edge so drips break off cleanly
+  drip_edge = chamfer(edges(spout.end, spout.sides), 1.2 mm)
+
+  // Level marks at 5, 10 and 15 mL, with A or B above them
+  let mark_5 = funnel_top + (5 mL - funnel_room) / clear_area
+  let mark_10 = funnel_top + (10 mL - funnel_room) / clear_area
+  let mark_15 = funnel_top + (15 mL - funnel_room) / clear_area
+  sketch marks_plan on xz {
+    five = rect(9 mm, 0.8 mm, center: [-6 mm, mark_5])
+    ten = rect(9 mm, 0.8 mm, center: [-6 mm, mark_10])
+    fifteen = rect(9 mm, 0.8 mm, center: [-6 mm, mark_15])
+    n5 = text("5", height: 4 mm, font: bold, at: [3 mm, mark_5 - 2 mm], align: center)
+    n10 = text("10", height: 4 mm, font: bold, at: [3 mm, mark_10 - 2 mm], align: center)
+    n15 = text("15", height: 4 mm, font: bold, at: [3 mm, mark_15 - 2 mm], align: center)
+    is_a = text("A", height: 9 mm, font: bold, at: [13 mm, mark_10 - 4.5 mm], align: center) & rect(16 mm, 16 mm, center: [13 mm + 60 mm * letter, mark_10])
+    is_b = text("B", height: 9 mm, font: bold, at: [13 mm, mark_10 - 4.5 mm], align: center) & rect(16 mm, 16 mm, center: [73 mm - 60 mm * letter, mark_10])
+  }
+  marks = cut(marks_plan, depth: 0.4 mm, wrap: chamber.side(half.edge[6]))
+
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame tube_seat = place(origin: [0, pipe_y, 9 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame spout_top = place(origin: [0, spout_y, neck + 9 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(chamber.bottom, at: [0, 0])
+}

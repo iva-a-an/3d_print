@@ -1,0 +1,18 @@
+partdown 3
+part "Sealing washer" {
+  material "TPU"
+  color "#5f6f7a"
+  made by print(walls: 4, infill: 100)
+  or made by cut, material "Silicone rubber" (density: 1150 kg/m3)
+
+  param outer_d = 22.6 mm in 20..23 mm "Outside"
+  param inner_d = 17 mm in 15..19 mm "Hole"
+  param thick = 1.6 mm in 1.2..2.4 mm "Thickness"
+
+  // Soft seal between the bottle's rim and the chamber's foot
+  sketch washer_plan on xy { outline = circle(d: outer_d) - circle(d: inner_d) }
+  washer = extrude(washer_plan, thick)
+
+  frame top_face = place(washer.top, at: [0, 0])
+  frame print_bed = place(washer.bottom, at: [0, 0])
+}

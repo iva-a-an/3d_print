@@ -1,0 +1,25 @@
+partdown 3
+part "Spout cover A" {
+  material "PETG"
+  color "#1f8a63"
+  made by print(walls: 3, infill: 40)
+  or made by print(walls: 3, infill: 40), material "PLA"
+
+  param spout_d = 15 mm in 14..17 mm "Spout, outside"
+  param gap = 0.3 mm in 0.2..0.6 mm "Gap each side"
+
+  // Drops over the spout to keep out dust and light
+  sketch cap_plan on xy(-8.4 mm) { outline = circle(d: spout_d + 2 * gap + 3.6 mm) }
+  cap_body = extrude(cap_plan, 10.6 mm)
+  spout_hole = hole(cap_body.bottom, at: [0, 0], d: spout_d + 2 * gap, depth: 8.4 mm)
+
+  // Lets a sun-warmed bottle breathe
+  vent = hole(cap_body.top, at: [0, -7.4 mm], d: 1.2 mm)
+
+  // Says which bottle it belongs to
+  sketch letter_plan on cap_body.top { letter = text("A", height: 9 mm, font: bold, at: [0, -4.5 mm], align: center) }
+  letter = cut(letter_plan, depth: 0.8 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame print_bed = place(cap_body.top, at: [0, 0])
+}
