@@ -5,15 +5,15 @@ part "Rim thumbscrew" {
   made by print(walls: 4, infill: 100)
   or made by print(process: "SLS"), material "PA12"
 
-  param reach = 38 mm in 25..60 mm "Length of the screw"
+  param reach = 28 mm in 15..45 mm "Length of the screw"
 
   // Knob on the bed, screw standing up
-  sketch knob_plan on xy { outline = circle(d: 24 mm) - spin(circle(d: 5 mm, center: [13 mm, 0]), count: 8) }
-  knob = extrude(knob_plan, 8 mm)
-  knob_edge = chamfer(edges(knob.start, knob.sides), 0.8 mm)
-  sketch stem_plan on knob.top { stem = circle(d: 12 mm) }
+  sketch knob_plan on xy { outline = circle(d: 16 mm) - spin(circle(d: 3.6 mm, center: [8.8 mm, 0]), count: 8) }
+  knob = extrude(knob_plan, 5 mm)
+  knob_edge = chamfer(edges(knob.start, knob.sides), 0.6 mm)
+  sketch stem_plan on knob.top { stem = circle(d: 7.6 mm) }
   stem = extrude(stem_plan, reach)
-  stem_edge = chamfer(edges(stem.end, stem.sides), 1.2 mm)
+  stem_edge = chamfer(edges(stem.end, stem.sides), 1 mm)
   screw_thread = thread(stem.sides, pitch: 2 mm, depth: 0.8 mm, angle: 90 deg, from: stem.end)
 
   frame under_knob = place(knob.top, at: [0, 0])

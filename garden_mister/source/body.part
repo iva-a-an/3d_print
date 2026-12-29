@@ -7,53 +7,35 @@ part "Nozzle body" {
 
   param shank_d = 5.1 mm in 3..6 mm "Barb shank, as measured"
   param barb_d = 6.3 mm in 4..7.5 mm "Barb mushroom, as measured"
-  param bore_d = 2.6 mm in 1.6..3.2 mm "Water passage in the barb"
-  param ring_groove_d = 9.4 mm in 9.2..9.8 mm "O-ring groove floor (bigger is tighter)"
+  param bore_d = 2.4 mm in 1.6..3 mm "Water passage"
+  param outlet_d = 1.6 mm in 1..2.4 mm "Outlet hole (smaller uses less water)"
+  let rs = shank_d / 2
+  let ro = outlet_d / 2
 
-  // Everything past the stop groove moves along by this
-  let s = 11 mm
-
-  // The whole outside, from the hose end up to the needle. Ledges slope at 45 degrees to print without supports
-  // why: the deep groove at 23 to 30 mm is the cap's end stop. The two grub screws in the cap run in it, so that water pressure is not meant to be able to throw the cap
+  // The whole outside, from the barb's tip up to the outlet. It prints upside down on the outlet face, so no ledge needs support
+  // why: the mushroom's shoulder slopes a little, since it prints as an overhang
   sketch profile on xz {
-    half = polygon([[0, 0], [9.4 mm, 0], [10 mm, 0.6 mm], [10 mm, 13 mm], [9.2 mm, 13 mm], [9.2 mm, 21 mm], [10 mm, 21.8 mm], [10 mm, 23 mm], [6.8 mm, 23 mm], [5.6 mm, 24.2 mm], [5.6 mm, 30.4 mm], [7.4 mm, 32.2 mm], [7.4 mm, 34.2 mm], [8 mm, 34.8 mm], [8 mm, 41 mm], [7 mm, 42 mm], [6.15 mm, 42 mm], [6.15 mm, 37.2 mm + s], [ring_groove_d / 2, 37.2 mm + s], [ring_groove_d / 2, 39.9 mm + s], [6.15 mm, 39.9 mm + s + 6.15 mm - ring_groove_d / 2], [6.15 mm, 41.8 mm + s], [5.65 mm, 42.3 mm + s], [4 mm, 42.3 mm + s], [4 mm, 46.5 mm + s], [1.6 mm, 48.9 mm + s], [0.6 mm, 48.9 mm + s + 1 mm / tan(15 deg)], [0, 48.9 mm + s + 1 mm / tan(15 deg)]])
+    half = polygon([[0, 0], [2.35 mm, 0], [barb_d / 2, 3.6 mm], [barb_d / 2, 3.9 mm], [rs, 4.3 mm], [rs, 7.2 mm], [rs + 0.55 mm, 8.4 mm], [4.9 mm, 10.6 mm], [4.9 mm, 11.9 mm], [4.2 mm, 12.6 mm], [4.2 mm, 16.6 mm], [6 mm, 16.6 mm], [6 mm, 17.4 mm], [4.6 mm, 18.8 mm], [4.6 mm, 19 mm], [5.15 mm, 19.55 mm], [5.15 mm, 23.3 mm], [4.5 mm, 23.95 mm], [0, 23.95 mm]])
   }
   body = revolve(profile, axis: y)
 
-  // The hose goes in here, round the barb. The skirt shields the thin barb from knocks
-  // why: the shank swells towards its root, where a sideways tug on the hose bends it most
-  // why: the barb tip stays level with the skirt so that both start on the print bed
-  sketch hose_pocket_plan on xz {
-    half = polygon([[2.3 mm, 0], [barb_d / 2, 4 mm], [shank_d / 2, 4 mm], [shank_d / 2, 7 mm], [shank_d / 2 + 0.9 mm, 11 mm], [7.05 mm, 11 mm + 6.15 mm - shank_d / 2], [7.05 mm, 0]])
+  // Two flats that the mount's tines grip, so that the body can't spin while the cap is turned
+  sketch flat_plan on xz {
+    right = polygon([[3.6 mm, 16.6 mm], [3.6 mm, 13.2 mm], [4.9 mm, 11.9 mm], [7 mm, 11.9 mm], [7 mm, 16.6 mm]])
+    both = right + mirror(right, across: y)
   }
-  hose_pocket = cut(hose_pocket_plan, axis: y)
+  flats = cut(flat_plan)
 
-  // Widens above the barb, and closes in a 45 degree roof under the needle
+  // Water runs up the middle and narrows to the outlet. The outlet's bevel is the seat that the cap's cone shuts on
   sketch water_plan on xz {
-    half = polygon([[0, -1 mm], [bore_d / 2, -1 mm], [bore_d / 2, 33 mm], [2.25 mm, 33 mm + 2.25 mm - bore_d / 2], [2.25 mm, 45.6 mm + s], [0, 47.85 mm + s]])
+    half = polygon([[0, -1 mm], [bore_d / 2, -1 mm], [bore_d / 2, 21 mm], [ro, 21 mm + bore_d / 2 - ro], [ro, 23.35 mm], [ro + 0.6 mm, 23.95 mm], [ro + 0.6 mm, 25 mm], [0, 25 mm]])
   }
   waterway = cut(water_plan, axis: y)
 
-  // Three off-centre ports spin the water, which breaks it into a cone of drops
-  sketch port_plan on xy(45.2 mm + s) {
-    ports = spin(rect(6 mm, 1.2 mm, center: [3 mm, 1.5 mm]), count: 3)
-  }
-  swirl_ports = cut(port_plan, depth: 2.2 mm)
+  // The spray cap runs on this one. No water pressure sits behind it
+  cap_thread = thread(body.side(half.edge[15]), pitch: 1.5 mm, depth: 0.55 mm, angle: 90 deg, from: body.side(half.edge[17]))
 
-  // Finger grip for holding the body while turning the cap
-  sketch grip_plan on xy(11.5 mm) {
-    flutes = spin(circle(d: 2 mm, center: [10.5 mm, 0]), count: 18)
-  }
-  grip = cut(grip_plan, depth: 13 mm)
-
-  // The spray cap runs on this one
-  cap_thread = thread(body.side(half.edge[13]), pitch: 2 mm, depth: 0.8 mm, angle: 90 deg, from: body.side(half.edge[15]))
-  // The hose gland screws in here, and stops a turn short of the pocket's end
-  gland_thread = thread(hose_pocket.wall(half.edge[5]), pitch: 2 mm, depth: 0.8 mm, angle: 90 deg, length: 11.5 mm, from: body.side(half.edge[0]))
-
-  frame clip_seat = place(origin: [0, 0, 13 mm], z: [0, 0, -1], x: [1, 0, 0])
-  frame cap_axis = place(origin: [0, 0, 23.5 mm], z: [0, 0, 1], x: [1, 0, 0])
-  frame hose_end = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
-  frame ring_seat = place(origin: [0, 0, 38.45 mm + s], z: [0, 0, 1], x: [1, 0, 0])
-  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+  frame waist = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame cap_axis = place(origin: [0, 0, 18.2 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 23.95 mm], z: [0, 0, 1])
 }

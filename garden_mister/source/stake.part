@@ -1,38 +1,50 @@
 partdown 3
-part "Ground stake" {
+part "Spike" {
   material "ASA"
   color "#46604b"
   made by print(walls: 4, infill: 100)
   or made by print(process: "SLS"), material "PA12"
 
-  param depth = 115 mm in 80..140 mm "Length in the soil"
-  param rise = 60 mm in 50..90 mm "Height of the pivot above the foot bar"
-  param width = 18 mm in 16..22 mm "Shaft width"
-  param thick = 14 mm in 12..14 mm "Shaft thickness"
+  param grip = 3.35 mm in 3.1..3.5 mm "Half the gap between the tine heads (smaller snaps harder)"
+  param depth = 90 mm in 80..140 mm "Length in the soil"
+  param rise = 40 mm in 30..90 mm "Shoulder to the hose end"
+  param width = 14 mm in 12..18 mm "Width at the soil line"
+  let back = 10.9 mm
   let w = width / 2
 
-  // The whole stake is one flat outline, a blade that is widest at the soil line, where it bends most. It prints lying down with its layers along its length
-  sketch outline_plan on xz(-thick / 2) {
-    shaft = polygon([[-2.5 mm, -depth], [2.5 mm, -depth], [w + 1 mm, -depth + 42 mm], [w + 8 mm, 0], [w + 8 mm, 13 mm], [w, 24 mm], [w, rise - 15 mm], [5 mm, rise - 11 mm], [5 mm, rise + 6 mm], [-5 mm, rise + 6 mm], [-5 mm, rise - 11 mm], [-w, rise - 15 mm], [-w, 24 mm], [-w - 8 mm, 13 mm], [-w - 8 mm, 0], [-w - 1 mm, -depth + 42 mm]])
-    bar = rect(70 mm, 13 mm, center: [0, 6.5 mm], corner: 4 mm)
-    outline = round(shaft + bar, 1.5 mm)
+  // One flat outline, widest at the soil line where it bends most. It prints lying on its back
+  sketch outline_plan on xz(-back) {
+    shaft = polygon([[-1.5 mm, -rise - depth], [1.5 mm, -rise - depth], [w - 1 mm, -rise - depth + 45 mm], [w, -rise], [w, -rise + 12 mm], [9 mm, -8 mm], [9 mm, 0], [5.3 mm, 0], [5.3 mm, 3 mm], [3.1 mm, 0], [-3.1 mm, 0], [-5.3 mm, 3 mm], [-5.3 mm, 0], [-9 mm, 0], [-9 mm, -8 mm], [-w, -rise + 12 mm], [-w, -rise], [-w + 1 mm, -rise - depth + 45 mm]])
+    bar = rect(30 mm, 8 mm, center: [0, -rise + 4 mm], corner: 3 mm)
+    outline = round(shaft, 0.6 mm) + round(shaft + bar, 1.2 mm)
   }
-  stake = extrude(outline_plan, thick)
+  spike = extrude(outline_plan, 7 mm)
+
+  // Two springy tines. Their heads snap round the body's waist, and bend along the layers
+  sketch tine_plan on xz(-back) {
+    tine = polygon([[5.2 mm, -28 mm], [9 mm, -28 mm], [9 mm, 0], [7.6 mm, 11 mm], [7.6 mm, 15.65 mm], [6.8 mm, 16.45 mm], [2.8 mm, 16.45 mm], [2.8 mm, 13.4 mm], [5.2 mm, 13.4 mm]])
+    tines = tine + mirror(tine, across: y)
+  }
+  tines = extrude(tine_plan, back + 3.6 mm)
+
+  // Below the tines their front edges slope back into ribs, which stiffen the mount and keep the hose between them
+  sketch rib_plan on yz(9.5 mm) {
+    slope = polygon([[-5 mm, -4 mm], [-3.6 mm, -4 mm], [4.6 mm, -24 mm], [4.6 mm, -30 mm], [-5 mm, -30 mm]])
+  }
+  rib_slope = cut(rib_plan, depth: 19 mm)
+
+  // The pocket for the waist, and a bevel that leads it in from the front. The back is narrower, to stop the nozzle there
+  sketch pocket_plan on xy(20 mm) {
+    pocket = polygon([[-3.75 mm, -2.3 mm], [-3.75 mm, 2.3 mm], [-3.5 mm, 2.5 mm], [-2.8 mm, 3.3 mm], [2.8 mm, 3.3 mm], [3.5 mm, 2.5 mm], [3.75 mm, 2.3 mm], [3.75 mm, -2.3 mm], [grip, -2.7 mm], [grip + 0.7 mm, -3.85 mm], [-grip - 0.7 mm, -3.85 mm], [-grip, -2.7 mm]])
+  }
+  pocket = cut(pocket_plan, depth: 10 mm)
 
   // Thins the point so that it parts the soil
   sketch point_plan on yz {
-    wedge = polygon([[-thick / 2 - 1 mm, -depth - 1 mm], [thick / 2 - 5 mm, -depth - 1 mm], [thick / 2 - 5 mm, -depth], [-thick / 2, -depth + 30 mm], [-thick / 2 - 1 mm, -depth + 30 mm]])
+    wedge = polygon([[3 mm, -rise - depth - 1 mm], [back - 2 mm, -rise - depth - 1 mm], [back - 2 mm, -rise - depth], [back - 6 mm, -rise - depth + 22 mm], [3 mm, -rise - depth + 22 mm]])
   }
   point = cut(point_plan)
 
-  // Softens the upper edges for the hand and the foot
-  soft_front = chamfer(edges(stake.front, stake.sides), 1.2 mm)
-  // Screw it to a post, or tie it to a cane, by these
-  tie_holes = hole(stake.front, at: [[-27 mm, 6.5 mm], [27 mm, 6.5 mm]], d: 4.6 mm)
-
-  frame bolt_side = place(origin: [5 mm, 0, rise], z: [1, 0, 0], x: [0, 1, 0])
-  pivot_hole = hole(bolt_side, at: [0, 0], d: 5.4 mm)
-
-  frame pivot = place(origin: [0, 0, rise], z: [1, 0, 0], x: [0, 1, 0])
-  frame print_bed = place(stake.back, at: [0, 0])
+  frame hose_line = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(spike.start, at: [0, 0])
 }

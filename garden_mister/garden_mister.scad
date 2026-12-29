@@ -1,235 +1,184 @@
-// Adjustable garden mister: twist-cap nozzle on a 5.1 mm hose barb, a tilting clip, and three mounts
-// (soil stake, pole mount, pot-rim clamp).
+// Fingertip-size garden mister: a two-part nozzle on a 5.1 mm hose barb, and three snap-in mounts
+// (soil spike, pole mount, pot-rim clamp). No bought hardware, apart from cable ties for the pole mount.
 // All parts: ASA, as modelled, no supports. All dimensions in mm.
 //
-//   part = "body", "cap", "gland", "clip", "stake", "pole_mount", "rim_clamp", "rim_screw" : one part, ready to print
+//   part = "body", "cap", "spike", "pole_mount", "rim_clamp", "rim_screw" : one part, ready to print
 //   part = "all_parts" : viewing only
-// Print body, cap and gland first and test them before the mounts.
+// Print one body, cap and spike first, and test them before a batch.
 
-part = "all_parts"; // [all_parts, body, cap, gland, clip, stake, pole_mount, rim_clamp, rim_screw]
+part = "all_parts"; // [all_parts, body, cap, spike, pole_mount, rim_clamp, rim_screw]
 
-/* [Hose] */
-shank_d       = 5.1;   // barb shank, as measured
-barb_d        = 6.3;   // barb mushroom, as measured
-bore_d        = 2.6;   // water passage in the barb
-hose_od       = 6.5;   // OUTSIDE diameter of the small hose (6.5 suits 6 to 7)
+/* [Nozzle] */
+shank_d   = 5.1;   // barb shank, as measured
+barb_d    = 6.3;   // barb mushroom, as measured
+bore_d    = 2.4;   // water passage
+outlet_d  = 1.6;   // outlet hole (smaller uses less water, but blocks more easily)
+cap_d     = 13.6;
+posts     = 6;     // posts between the spray windows
+post_w    = 1.6;
 
-/* [Spray and seal] */
-orifice_d     = 2.0;   // spray hole
-ring_groove_d = 9.4;   // O-ring groove floor (bigger = tighter)
-seal_bore_d   = 12.8;  // bore round the O-ring (smaller = tighter)
+/* [Snap fit, all mounts] */
+grip      = 3.35;  // half the gap between the tine heads (smaller = harder snap, 3.1 to 3.5)
 
-/* [Clip] */
-grip_d        = 18.4;  // inside of the snap ring
-mouth         = 15.6;  // opening the body snaps through (smaller = harder snap)
-arm           = 3.2;
-
-/* [Soil stake] */
-stake_depth   = 115;   // length in the soil
-stake_rise    = 60;    // pivot height above the foot bar
-stake_width   = 18;
-stake_thick   = 14;
+/* [Spike] */
+spike_depth = 90;  // length in the soil
+spike_rise  = 40;  // shoulder to the hose end
+spike_width = 14;  // width at the soil line
 
 /* [Pole mount] */
-pole_reach    = 32;    // pivot to the pole
-tie_w         = 5.4;   // slot for the cable ties
+tie_w     = 5.4;   // groove for the cable ties
 
 /* [Pot-rim clamp] */
-rim_gap       = 22;    // thickest rim
-rim_span      = 24;    // depth over the rim
-rim_screw_len = 38;
+rim_gap   = 18;    // thickest rim
+rim_span  = 26;    // depth over the rim
+rim_screw_len = 28;
 
 /* [Hidden] */
 $fn = 72;
-pitch  = 2;            // all printed threads: 2 mm pitch, 0.8 mm deep, 90 deg V
-depth  = 0.8;
-bolt_d = 5.4;          // M5 pivot bolt
-m3_d   = 2.5;          // M3 grub screws cut their own thread in this
-s      = 11;           // room for the cap's stop groove
-e      = 0.01;
-thread_steps = 40;     // smoothness of the threads. More is slower: F6 takes a few minutes as it is
+e = 0.01;
+thread_steps = 40; // smoothness of the threads
 
 // ---------- helpers ----------
-// Right-hand thread. The cross-section of a V groove, twisted up the axis.
-// outer: a shaft of radius r with grooves cut into it. inner: a tool that cuts grooves outward from a bore of radius r.
-function groove(t) = min(depth, max(0, depth + 0.1 - abs(t - 0.5) * pitch));  // 0.2 mm flats at crest and root
-module thread_rod(r, h, inner = false) {
+// 90 degree V thread, right-handed, pitch p and depth d: the cross-section, twisted up the axis.
+// inner = true makes the tool that cuts a thread outward from a bore of radius r.
+module thread_rod(r, h, p, d, inner = false) {
     n = thread_steps;
-    linear_extrude(height = h, twist = -360 * h / pitch, slices = ceil(h / pitch * thread_steps))
-        polygon([for (i = [0:n-1]) let(q = r + (inner ? 1 : -1) * groove(i / n)) [q * cos(360*i/n), q * sin(360*i/n)]]);
+    linear_extrude(height = h, twist = -360 * h / p, slices = ceil(h / p * n))
+        polygon([for (i = [0:n-1])
+            let(g = min(d, max(0, d + (p - 2*d)/4 - abs(i/n - 0.5) * p)), q = r + (inner ? 1 : -1) * g)
+            [q * cos(360*i/n), q * sin(360*i/n)]]);
 }
-// Cuts grooves into a shaft of radius r between z0 and z1
-module cut_outer_thread(r, z0, z1) translate([0, 0, z0]) difference() {
+module cut_outer_thread(r, z0, z1, p, d) translate([0, 0, z0]) difference() {
     cylinder(r = r + 2, h = z1 - z0);
-    translate([0, 0, -e]) thread_rod(r, z1 - z0 + 2*e);
+    translate([0, 0, -e]) thread_rod(r, z1 - z0 + 2*e, p, d);
 }
 module round2d(r) offset(r) offset(-2*r) offset(r) children();
 module spin(n) for (i = [0:n-1]) rotate(360 * i / n) children();
-// Flat plate whose top edge is chamfered in 0.2 mm steps, one per printed layer
-module plate(h, c) {
-    linear_extrude(h - c) children();
-    for (i = [1:round(c / 0.2)]) translate([0, 0, h - c + (i-1)*0.2 - e])
-        linear_extrude(0.2 + e) offset(delta = -0.2 * i + 0.1) children();
+// Rectangle with its own corner radii: bottom left, bottom right, top right, top left
+module rr(x0, y0, x1, y1, r) hull() {
+    c = [[x0,y0,1,1],[x1,y0,-1,1],[x1,y1,-1,-1],[x0,y1,1,-1]];
+    for (i = [0:3]) if (r[i] > 0) translate([c[i][0] + c[i][2]*r[i], c[i][1] + c[i][3]*r[i]]) circle(r[i]);
+        else translate([min(c[i][0], c[i][0]+c[i][2]*e), min(c[i][1], c[i][1]+c[i][3]*e)]) square(e);
 }
 
-// ---------- nozzle body: stands on the hose end ----------
-module body() {
-    g = ring_groove_d / 2;
+// ---------- nozzle body: prints upside down on its outlet face, barb up ----------
+module body() translate([0, 0, 23.95]) rotate([180, 0, 0]) {
+    rs = shank_d/2; ro = outlet_d/2;
     difference() {
-        rotate_extrude() polygon([[0,0],[9.4,0],[10,0.6],[10,13],[9.2,13],[9.2,21],[10,21.8],[10,23],
-            [6.8,23],[5.6,24.2],[5.6,30.4],[7.4,32.2],               // stop groove for the two grub screws
-            [7.4,34.2],[8,34.8],[8,41],[7,42],[6.15,42],
-            [6.15,37.2+s],[g,37.2+s],[g,39.9+s],[6.15,39.9+s+6.15-g], // O-ring groove
-            [6.15,41.8+s],[5.65,42.3+s],[4,42.3+s],[4,46.5+s],[1.6,48.9+s],
-            [0.6,48.9+s+1/tan(15)],[0,48.9+s+1/tan(15)]]);            // needle
-        // hose pocket round the barb
-        rotate_extrude() polygon([[2.3,-e],[barb_d/2,4],[shank_d/2,4],[shank_d/2,7],[shank_d/2+0.9,11],
-            [7.05,11+6.15-shank_d/2],[7.05,-e]]);
-        translate([0,0,-e]) intersection() { thread_rod(7.05, 11.5, inner = true); difference() { cylinder(r=9, h=11.5); translate([0,0,-1]) cylinder(r=7, h=14); } }
-        cut_outer_thread(8, 34.3, 42.1);
-        // waterway
-        rotate_extrude() polygon([[0,-1],[bore_d/2,-1],[bore_d/2,33],[2.25,33+2.25-bore_d/2],[2.25,45.6+s],[0,47.85+s]]);
-        // three off-centre ports swirl the water
-        translate([0,0,43+s]) linear_extrude(2.2) spin(3) translate([0, 0.9]) square([6, 1.2]);
-        translate([0,0,-1.5]) linear_extrude(13) spin(18) translate([10.5,0]) circle(d = 2);
+        rotate_extrude() polygon([[0,0],[2.35,0],[barb_d/2,3.6],[barb_d/2,3.9],[rs,4.3],[rs,7.2],[rs+0.55,8.4],
+            [4.9,10.6],[4.9,11.9],[4.2,12.6],[4.2,16.6],[6,16.6],[6,17.4],[4.6,18.8],[4.6,19],[5.15,19.55],[5.15,23.3],[4.5,23.95],[0,23.95]]);
+        // two flats that the mount grips, so the body can't spin while the cap turns
+        for (m = [0,1]) mirror([m,0,0]) rotate([90,0,0]) translate([0,0,-10]) linear_extrude(20)
+            polygon([[3.6,16.6],[3.6,13.2],[4.9,11.9],[7,11.9],[7,16.6]]);
+        // the bevel round the outlet is the seat that the cap's cone shuts on
+        rotate_extrude() polygon([[0,-1],[bore_d/2,-1],[bore_d/2,21],[ro,21+bore_d/2-ro],[ro,23.35],[ro+0.6,23.95],[ro+0.6,25],[0,25]]);
+        cut_outer_thread(5.15, 19, 24, 1.5, 0.55);
     }
 }
 
-// ---------- spray cap: nose down ----------
+// ---------- spray cap: roof down ----------
 module cap() {
-    h = 40.24; r0 = orifice_d/2; r1 = seal_bore_d/2; w = 7.55;
-    difference() {
-        intersection() {
-            linear_extrude(h) difference() { circle(d = 24); spin(16) translate([12.6,0]) circle(d = 3); }
-            rotate_extrude() polygon([[0,0],[6.5,0],[12,6.5],[12,h-0.8],[11.2,h],[0,h]]);
-        }
-        rotate_extrude() polygon([[0,-1],[r0+0.5,-1],[r0+0.5,0],[r0,0.5],[r0,1.6],[r1,1.6+r1-r0],[r1,19.14],
-            [w,19.14+w-r1],[w,h+1],[0,h+1]]);
-        translate([0,0,19.14+w-r1]) thread_rod(w, h - 19.14 - w + r1 + 1, inner = true);
-        // two M3 x 5 grub screws: their tips run in the body's groove and are meant to stop the cap coming off
-        for (a = [0, 180]) rotate(a) translate([5, 0, h - 3]) rotate([0,90,0]) cylinder(d = m3_d, h = 10, $fn = 24);
-    }
-}
-
-// ---------- hose gland: head down ----------
-module gland() {
-    r = hose_od/2 + 0.3;
+    half = 180/posts; li = half - asin(post_w/6.8); lo = half - asin(post_w/18);
+    module win() polygon([[3.4*cos(li),-3.4*sin(li)],[9*cos(lo),-9*sin(lo)],[9*cos(lo),9*sin(lo)],[3.4*cos(li),3.4*sin(li)]]);
     difference() {
         union() {
-            intersection() {
-                linear_extrude(6.5) difference() { circle(d = 20); spin(14) translate([10.6,0]) circle(d = 3); }
-                cylinder(r1 = 9.4, r2 = 9.4 + 6.5, h = 6.5);
-            }
             difference() {
-                translate([0,0,6.4]) rotate_extrude() polygon([[0,0],[7.5,0],[7.5,8.7],[6.6,9.6],[0,9.6]]);
-                cut_outer_thread(7.5, 6.5, 16.1);
+                intersection() {
+                    linear_extrude(10.8) difference() { circle(d = cap_d); spin(18) translate([cap_d/2+0.45,0]) circle(d = 1.8, $fn = 32); }
+                    cylinder(r1 = cap_d/2-0.6, r2 = cap_d/2-0.6+10.8, h = 10.8);
+                }
+                rotate_extrude() polygon([[0,1.4],[4.85,1.4],[4.85,9.45],[6.2,10.8],[6.2,11],[0,11]]);
+                // windows. Their tops step in, so the ring above prints without support
+                translate([0,0,1.4])  linear_extrude(2.2) spin(posts) win();
+                translate([0,0,3.45]) linear_extrude(0.5) spin(posts) offset(delta = -0.4) win();
+                translate([0,0,3.8])  linear_extrude(0.5) spin(posts) offset(delta = -0.8) win();
             }
+            // the cone shuts the outlet, and its lip spreads the water into a fan
+            rotate_extrude() polygon([[0,1],[6,1],[6,1.6],[4.2,2.6],[4.2,3.22],[1.9,4.55],[0.5,5.95],[0,5.95]]);
+            // fins tie the posts to the cone
+            spin(posts) rotate(half) rotate([90,0,0]) translate([0,0,-post_w/2]) linear_extrude(post_w)
+                polygon([[3,1.2],[5.6,1.2],[5.6,4.7],[4.8,4.7],[4,3.3],[3,3.3]]);
         }
-        // the cone squeezes the hose behind the barb's mushroom
-        rotate_extrude() polygon([[0,-e],[r+1.5,-e],[r,2.5],[r,16-(5.05-r)/tan(15)],[5.05,16+e],[0,16+e]]);
+        translate([0,0,4.7]) thread_rod(4.85, 7, 1.5, 0.55, inner = true);
     }
 }
 
-// ---------- tilting clip: flat ----------
-module clip() {
-    yk = sqrt(grip_d*grip_d - mouth*mouth)/2;
+// ---------- mounts: drawn with the nozzle standing at the origin, then laid on their backs ----------
+module on_back(back) translate([0,0,back]) rotate([-90,0,0]) children();
+module along_x(x0, x1) translate([x0,0,0]) rotate([90,0,90]) linear_extrude(x1-x0) children(); // draws in y, z
+// The springy tines, in the print's own axes. low = where they start
+module tines(back, low) linear_extrude(back + 3.6) for (m=[0,1]) mirror([m,0])
+    polygon([[5.2,low],[9,low],[9,0],[7.6,11],[7.6,15.65],[6.8,16.45],[2.8,16.45],[2.8,13.4],[5.2,13.4]]);
+// Cuts shared by all the mounts: the sloped ribs, and the pocket for the nozzle's waist
+module snap_cuts(back, low) on_back(back) {
+    along_x(-9.5, 9.5) polygon([[-5,-4],[-3.6,-4],[4.6,low],[4.6,-30],[-5,-30]]);
+    translate([0,0,10]) linear_extrude(10) polygon([[-3.75,-2.3],[-3.75,2.3],[-3.5,2.5],[-2.8,3.3],[2.8,3.3],[3.5,2.5],[3.75,2.3],
+        [3.75,-2.3],[grip,-2.7],[grip+0.7,-3.85],[-grip-0.7,-3.85],[-grip,-2.7]]);
+}
+
+module spike() {
+    back = 10.9; w = spike_width/2; r = spike_rise; b = r + spike_depth;
+    module shaft() polygon([[-1.5,-b],[1.5,-b],[w-1,-b+45],[w,-r],[w,-r+12],[9,-8],[9,0],[5.3,0],[5.3,3],[3.1,0],[-3.1,0],[-5.3,3],[-5.3,0],
+        [-9,0],[-9,-8],[-w,-r+12],[-w,-r],[-w+1,-b+45]]);
     difference() {
         union() {
-            linear_extrude(7.8) difference() {
-                circle(d = grip_d + 2*arm);
-                circle(d = grip_d);
-                difference() {
-                    polygon([[-mouth/2,0],[mouth/2,0],[mouth/2,yk],[mouth/2+6,18],[-mouth/2-6,18],[-mouth/2,yk]]);
-                    translate([-20,-18]) square([40,20]);
-                }
-            }
-            linear_extrude(12) difference() {
-                hull() { translate([-9.7,-10]) square([19.4,3]); for (x=[-7.7,7.7]) translate([x,-27]) circle(r=2); }
-                translate([-5.2,-29.5]) square([10.4,17.6]);
-                circle(d = grip_d);
-            }
+            linear_extrude(7) { round2d(0.6) shaft(); round2d(1.2) { shaft(); rr(-15,-r,15,-r+8,[3,3,3,3]); } }
+            tines(back, -28);
         }
-        translate([0,0,7.8]) cylinder(d = 25.4, h = 5);
-        translate([-15,-23,6]) rotate([0,90,0]) cylinder(d = bolt_d, h = 30);
-        translate([-9.7-e,-23,6]) rotate([0,90,0]) cylinder(d = 8.3/cos(30), h = 2.5, $fn = 6);
+        snap_cuts(back, -24);
+        on_back(back) along_x(-20, 20) polygon([[3,-b-1],[back-2,-b-1],[back-2,-b],[back-6,-b+22],[3,-b+22]]); // thins the point
     }
 }
 
-
-// ---------- soil stake: lying on its back ----------
-module stake() {
-    w = stake_width/2; d = stake_depth; r = stake_rise; t = stake_thick;
-    difference() {
-        plate(t, 1.2) round2d(1.5) union() {
-            polygon([[-2.5,-d],[2.5,-d],[w+1,-d+42],[w+8,0],[w+8,13],[w,24],[w,r-15],[5,r-11],[5,r+6],[-5,r+6],[-5,r-11],
-                [-w,r-15],[-w,24],[-w-8,13],[-w-8,0],[-w-1,-d+42]]);
-            translate([-31,4]) offset(4) square([62,5]);
-        }
-        // thins the point
-        rotate([90,0,90]) translate([0,0,-10]) linear_extrude(20)
-            polygon([[-d-1,t+1],[-d-1,5],[-d,5],[-d+30,t],[-d+30,t+1]]);
-        for (x=[-27,27]) translate([x,6.5,-1]) cylinder(d = 4.6, h = t+2);
-        translate([-15,r,t/2]) rotate([0,90,0]) cylinder(d = bolt_d, h = 30);
-    }
-}
-
-// ---------- pole mount: lying on its back. The V takes poles of about 8 to 50 mm ----------
+// Takes poles of about 8 to 50 mm
 module pole_mount() {
-    q = pole_reach;
+    back = 12.4;
     difference() {
-        plate(14, 0.8) round2d(1.5)
-            polygon([[-5,6],[-5,-11],[-9,-16],[-q,-16],[-q,-52],[-q+14,-52],[9,-26],[9,-15],[5,-11],[5,6]]);
-        translate([0,0,7]) rotate([90,0,0]) translate([0,0,-10]) linear_extrude(80)
-            polygon([[-q-1,-6],[-q+5,0],[-q-1,6]]);
-        for (y=[-23,-44]) translate([-q+10.5-1.2, y-tie_w/2, -1]) cube([2.4,tie_w,16]);
-        translate([-15,0,7]) rotate([0,90,0]) cylinder(d = bolt_d, h = 30);
+        union() { linear_extrude(8.5) rr(-9,-34,9,0,[2,2,0,0]); tines(back, -28); }
+        snap_cuts(back, -24);
+        on_back(back) translate([0,0,-40]) linear_extrude(60) polygon([[-5.5,back+1],[0,back-4.5],[5.5,back+1]]);
+        for (z=[-12.5,-26]) on_back(back) along_x(-20,20) translate([2.6, z-tie_w/2]) square([2.6, tie_w]);
     }
 }
 
-// ---------- pot-rim clamp: on its side, so the layers run round the hook ----------
 module rim_clamp() {
-    g = rim_gap; n = rim_span; zs = -24 - n*0.66;
-    module rr(w, h, r) offset(r) square([w-2*r, h-2*r], center = true);
+    back = 16.9; x0 = 17; g = rim_gap; n = rim_span; zs = -16 - n*0.62;
     difference() {
         union() {
-            linear_extrude(10) translate([0,-5]) hull() { translate([-7,-11]) square([14,10]); for (x=[-5.5,5.5]) translate([x,9.5]) circle(r=1.5); }
-            linear_extrude(20) difference() {
-                translate([-g/2-6.5, -18-n/2]) rr(g+27, n+12, 4);
-                translate([-g/2-6, -24-n/2-2.5]) hull() {
-                    translate([-g/2, -(n+5)/2]) square([g, n]);
-                    for (x=[-g/2+3, g/2-3]) translate([x, (n+5)/2-3]) circle(r = 3);
-                }
+            linear_extrude(13) {
+                rr(-9,-16,g+26,0,[2,3,3,0]);
+                rr(x0-8,-16-n,x0,-10,[2,2,0,0]);
+                rr(x0+g,-16-n,x0+g+9,-10,[2,2,0,0]);
+                polygon([[x0-1,-15],[x0+g+1,-15],[x0+g+1,-20],[x0+g,-20],[x0+g-4,-16],[x0+4,-16],[x0,-20],[x0-1,-20]]);
             }
+            tines(back, -16);
         }
-        translate([-g-20-e, zs, 10]) rotate([0,90,0]) { cylinder(d = 11.1, h = 15); thread_rod(5.55, 15, inner = true); }
-        translate([0,0,-1]) cylinder(d = bolt_d, h = 30);
+        snap_cuts(back, -15);
+        on_back(back) translate([x0+g-1, 10.4, zs]) rotate([0,90,0]) { translate([0,0,-e]) cylinder(r = 3.4, h = 12); thread_rod(3.4, 11, 2, 0.8, inner = true); }
     }
 }
 
-// ---------- thumbscrew for the rim clamp: knob down ----------
+// Knob down
 module rim_screw() {
     L = rim_screw_len;
     intersection() {
-        linear_extrude(8) difference() { circle(d = 24); spin(8) translate([13,0]) circle(d = 5); }
-        cylinder(r1 = 11.2, r2 = 19.2, h = 8);
+        linear_extrude(5) difference() { circle(d = 16); spin(8) translate([8.8,0]) circle(d = 3.6); }
+        cylinder(r1 = 7.4, r2 = 12.4, h = 5);
     }
     difference() {
-        translate([0,0,7.9]) rotate_extrude() polygon([[0,0],[6,0],[6,L-1.1],[4.8,L+0.1],[0,L+0.1]]);
-        cut_outer_thread(6, 8, 8 + L + 0.1);
+        translate([0,0,4.9]) rotate_extrude() polygon([[0,0],[3.8,0],[3.8,L-0.9],[2.8,L+0.1],[0,L+0.1]]);
+        cut_outer_thread(3.8, 5, 5+L+0.1, 2, 0.8);
     }
 }
 
 if (part == "body") body();
 if (part == "cap") cap();
-if (part == "gland") gland();
-if (part == "clip") clip();
-if (part == "stake") stake();
+if (part == "spike") spike();
 if (part == "pole_mount") pole_mount();
 if (part == "rim_clamp") rim_clamp();
 if (part == "rim_screw") rim_screw();
 if (part == "all_parts") {
-    color("#46604b") { translate([-60,60,0]) stake(); translate([10,20,0]) clip(); translate([45,18,0]) gland();
-        translate([40,110,0]) pole_mount(); translate([110,110,0]) rim_clamp(); }
-    color("#e4dfd0") translate([10,60,0]) body();
-    color("#cf5f2e") { translate([45,55,0]) cap(); translate([85,30,0]) rim_screw(); }
+    color("#e4dfd0") translate([-40,0,0]) body();
+    color("#cf5f2e") { translate([-40,-25,0]) cap(); translate([-40,-50,0]) rim_screw(); }
+    color("#46604b") { spike(); translate([35,0,0]) pole_mount(); translate([70,0,0]) rim_clamp(); }
 }

@@ -5,32 +5,43 @@ part "Pole mount" {
   made by print(walls: 4, infill: 100)
   or made by print(process: "SLS"), material "PA12"
 
-  param reach = 32 mm in 28..50 mm "Pivot to the pole"
-  param tie_w = 5.4 mm in 3..8 mm "Slot for the cable ties"
+  param grip = 3.35 mm in 3.1..3.5 mm "Half the gap between the tine heads (smaller snaps harder)"
+  param tie_w = 5.4 mm in 3..8 mm "Groove for the cable ties"
+  let back = 12.4 mm
 
-  // The same narrow top as the stake, on an arm that carries the pole beside the nozzle, clear of the spray
-  sketch outline_plan on xz(-7 mm) {
-    arm = polygon([[-5 mm, 6 mm], [-5 mm, -11 mm], [-9 mm, -16 mm], [-reach, -16 mm], [-reach, -52 mm], [-reach + 14 mm, -52 mm], [9 mm, -26 mm], [9 mm, -15 mm], [5 mm, -11 mm], [5 mm, 6 mm]])
-    outline = round(arm, 1.5 mm)
-  }
-  arm = extrude(outline_plan, 14 mm)
+  // A small block that the pole lies behind
+  sketch block_plan on xz(-back) { block = rect(18 mm, 34 mm, center: [0, -17 mm], corner: [2 mm, 2 mm, 0 mm, 0 mm]) }
+  block = extrude(block_plan, 8.5 mm)
 
-  // A V sits square on any round pole from about 8 to 50 mm
-  sketch vee_plan on xy {
-    vee = polygon([[-reach - 1 mm, -6 mm], [-reach + 5 mm, 0], [-reach - 1 mm, 6 mm]])
+  // Two springy tines. Their heads snap round the body's waist, and bend along the layers
+  sketch tine_plan on xz(-back) {
+    tine = polygon([[5.2 mm, -28 mm], [9 mm, -28 mm], [9 mm, 0], [7.6 mm, 11 mm], [7.6 mm, 15.65 mm], [6.8 mm, 16.45 mm], [2.8 mm, 16.45 mm], [2.8 mm, 13.4 mm], [5.2 mm, 13.4 mm]])
+    tines = tine + mirror(tine, across: y)
   }
+  tines = extrude(tine_plan, back + 3.6 mm)
+
+  // Below the tines their front edges slope back into ribs, which stiffen the mount and keep the hose between them
+  sketch rib_plan on yz(9.5 mm) {
+    slope = polygon([[-5 mm, -4 mm], [-3.6 mm, -4 mm], [4.6 mm, -24 mm], [4.6 mm, -30 mm], [-5 mm, -30 mm]])
+  }
+  rib_slope = cut(rib_plan, depth: 19 mm)
+
+  // The pocket for the waist, and a bevel that leads it in from the front. The back is narrower, to stop the nozzle there
+  sketch pocket_plan on xy(20 mm) {
+    pocket = polygon([[-3.75 mm, -2.3 mm], [-3.75 mm, 2.3 mm], [-3.5 mm, 2.5 mm], [-2.8 mm, 3.3 mm], [2.8 mm, 3.3 mm], [3.5 mm, 2.5 mm], [3.75 mm, 2.3 mm], [3.75 mm, -2.3 mm], [grip, -2.7 mm], [grip + 0.7 mm, -3.85 mm], [-grip - 0.7 mm, -3.85 mm], [-grip, -2.7 mm]])
+  }
+  pocket = cut(pocket_plan, depth: 10 mm)
+
+  // A V sits square on round poles from about 8 to 50 mm
+  sketch vee_plan on xy(20 mm) { vee = polygon([[-5.5 mm, back + 1 mm], [0, back - 4.5 mm], [5.5 mm, back + 1 mm]]) }
   vee = cut(vee_plan)
 
-  soft_front = chamfer(edges(arm.front, arm.sides), 0.8 mm)
-  // Two cable ties hold it to the pole
-  sketch tie_plan on arm.front {
-    slots = repeat(rect(2.4 mm, tie_w, center: [-reach + 10.5 mm, 0]), at: [[0, -23 mm], [0, -44 mm]])
+  // Two cable ties lie in these, clear of the hose
+  sketch tie_plan on yz {
+    grooves = repeat(rect(2.6 mm, tie_w, center: [3.9 mm, 0]), at: [[0, -12.5 mm], [0, -26 mm]])
   }
-  tie_slots = cut(tie_plan)
+  tie_grooves = cut(tie_plan)
 
-  frame bolt_side = place(origin: [5 mm, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
-  pivot_hole = hole(bolt_side, at: [0, 0], d: 5.4 mm)
-
-  frame pivot = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
-  frame print_bed = place(arm.back, at: [0, 0])
+  frame hose_line = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, back, 0], z: [0, 1, 0])
 }

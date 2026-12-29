@@ -5,39 +5,50 @@ part "Spray cap" {
   made by print(walls: 4, infill: 100)
   or made by print(process: "SLA"), material "Tough resin (outdoor grade)" (density: 1150 kg/m3)
 
-  param orifice_d = 2 mm in 1.2..3 mm "Spray hole"
-  param seal_bore_d = 12.8 mm in 12.6..13 mm "Bore round the O-ring (smaller is tighter)"
-  let r0 = orifice_d / 2
-  let r1 = seal_bore_d / 2
+  param cap_d = 13.6 mm in 13..16 mm "Cap diameter"
+  param posts: count = 6 in 4..8 "Posts between the spray windows"
+  param post_w = 1.6 mm in 1.2..2 mm "Post width"
+  let phase = 245 deg // lines the thread up with the body
 
-  let phase = 90 deg // lines the thread up with the body
-
-  // Drawn nose down, as it prints. Its flutes give wet fingers a grip
+  // Drawn roof down, as it prints. Small flutes give wet fingers a grip
   sketch outside_plan on xy {
-    outline = circle(d: 24 mm) - spin(circle(d: 3 mm, center: [12.6 mm, 0]), count: 16)
+    outline = circle(d: cap_d) - spin(circle(d: 1.8 mm, center: [cap_d / 2 + 0.45 mm, 0]), count: 18)
   }
-  cap = extrude(outside_plan, 40.24 mm)
+  cap = extrude(outside_plan, 10.8 mm)
+  roof_edge = chamfer(edges(cap.start, cap.sides), 0.6 mm)
 
-  // The cone nose, and a small bevel at the open end
-  sketch nose_plan on xz {
-    half = polygon([[0, 0], [6.5 mm, 0], [12 mm, 6.5 mm], [12 mm, 39.44 mm], [11.2 mm, 40.24 mm], [0, 40.24 mm]])
-  }
-  nose = cut(nose_plan, axis: y, outside: true)
-
-  // Spray hole, swirl cone, smooth bore for the O-ring, and a lead-in that eases the ring in
+  // Room for the body, with a mouth that clears the body's flange
   sketch inside_plan on xz {
-    half = polygon([[0, -1 mm], [r0 + 0.5 mm, -1 mm], [r0 + 0.5 mm, 0], [r0, 0.5 mm], [r0, 1.6 mm], [r1, 1.6 mm + r1 - r0], [r1, 19.14 mm], [7.55 mm, 19.14 mm + 7.55 mm - r1], [7.55 mm, 40.24 mm], [0, 40.24 mm]])
+    half = polygon([[0, 1.4 mm], [4.85 mm, 1.4 mm], [4.85 mm, 9.45 mm], [6.2 mm, 10.8 mm], [0, 10.8 mm]])
   }
   inside = cut(inside_plan, axis: y)
 
-  cap_thread = thread(inside.wall(half.edge[7]), pitch: 2 mm, depth: 0.8 mm, angle: 90 deg, from: cap.end)
+  // Windows all round, where the fan of water flies out. Their tops step in, so the ring above them prints without support
+  let half_step = 180 deg / posts
+  let lean_in = half_step - asin(post_w / 6.8 mm)
+  let lean_out = half_step - asin(post_w / 18 mm)
+  let win = [[3.4 mm * cos(lean_in), -3.4 mm * sin(lean_in)], [9 mm * cos(lean_out), -9 mm * sin(lean_out)], [9 mm * cos(lean_out), 9 mm * sin(lean_out)], [3.4 mm * cos(lean_in), 3.4 mm * sin(lean_in)]]
+  sketch window_plan on xy(3.6 mm) { windows = spin(polygon(win), count: posts) }
+  windows = cut(window_plan, depth: 2.2 mm)
+  sketch arch_plan on xy(3.95 mm) { arches = spin(offset(polygon(win), -0.4 mm), count: posts) }
+  arches = cut(arch_plan, depth: 0.5 mm)
+  sketch arch_top_plan on xy(4.3 mm) { tops = spin(offset(polygon(win), -0.8 mm), count: posts) }
+  arch_tops = cut(arch_top_plan, depth: 0.5 mm)
 
-  // Two M3 grub screws go in here, in the flutes. Their tips run in the body's groove and are meant to stop the cap coming off
-  frame stop_a = place(origin: [11.1 mm, 0, 37.24 mm], z: [1, 0, 0], x: [0, 1, 0])
-  frame stop_b = place(origin: [-11.1 mm, 0, 37.24 mm], z: [-1, 0, 0], x: [0, -1, 0])
-  stop_hole_a = hole(stop_a, at: [0, 0], thread: "M3", depth: 4 mm)
-  stop_hole_b = hole(stop_b, at: [0, 0], thread: "M3", depth: 4 mm)
+  // The cone shuts the outlet, and above it flares into a lip that spreads the water into a thin fan. The roof is thicker inside, where the posts pull on it
+  sketch cone_plan on xz {
+    half = polygon([[0, 1 mm], [6 mm, 1 mm], [6 mm, 1.6 mm], [4.2 mm, 2.6 mm], [4.2 mm, 3.22 mm], [1.9 mm, 4.55 mm], [0.5 mm, 5.95 mm], [0, 5.95 mm]])
+  }
+  cone = revolve(cone_plan, axis: y)
 
-  frame mouth = place(origin: [0, 0, 40.24 mm], z: [0, 0, 1], x: [cos(phase), sin(phase), 0])
+  // Fins tie each post to the cone, so that a cap shut too hard doesn't pull its roof off
+  frame fin_plane = place(origin: [0, 0, 0], z: [sin(half_step), -cos(half_step), 0], x: [cos(half_step), sin(half_step), 0])
+  sketch fin_plan on fin_plane { fin = polygon([[3 mm, 1.2 mm], [5.6 mm, 1.2 mm], [5.6 mm, 4.7 mm], [4.8 mm, 4.7 mm], [4 mm, 3.3 mm], [3 mm, 3.3 mm]]) }
+  fin = extrude(fin_plan, post_w, both: true)
+  fins = spin(fin, count: posts, about: z)
+
+  cap_thread = thread(inside.wall(half.edge[1]), pitch: 1.5 mm, depth: 0.55 mm, angle: 90 deg, length: 5 mm, from: cap.end)
+
+  frame mouth = place(origin: [0, 0, 10.8 mm], z: [0, 0, 1], x: [cos(phase), sin(phase), 0])
   frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
 }

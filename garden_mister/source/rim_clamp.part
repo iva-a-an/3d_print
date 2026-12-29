@@ -5,28 +5,48 @@ part "Pot rim clamp" {
   made by print(walls: 4, infill: 100)
   or made by print(process: "SLS"), material "PA12"
 
-  param gap = 22 mm in 12..40 mm "Widest rim"
-  param span = 24 mm in 20..40 mm "Depth over the rim"
+  param grip = 3.35 mm in 3.1..3.5 mm "Half the gap between the tine heads (smaller snaps harder)"
+  param gap = 18 mm in 8..30 mm "Widest rim"
+  param span = 26 mm in 20..40 mm "Depth over the rim"
+  let back = 16.9 mm
+  let x0 = 17 mm // inner jaw's face
+  let zs = -16 mm - span * 0.62
 
-  // The same narrow top as the stake. It prints on its side, so the hook's layers run round the bend
-  sketch top_plan on yz(-5 mm) { blade = rect(14 mm, 22 mm, center: [0, -5 mm], corner: [0 mm, 0 mm, 1.5 mm, 1.5 mm]) }
-  blade = extrude(top_plan, 10 mm)
-
-  sketch hook_plan on yz(-5 mm) {
-    outer = rect(gap + 27 mm, span + 12 mm, center: [-gap / 2 - 6.5 mm, -18 mm - span / 2], corner: 4 mm)
-    inner = rect(gap, span + 5 mm, center: [-gap / 2 - 6 mm, -24 mm - span / 2 - 2.5 mm], corner: [0 mm, 0 mm, 3 mm, 3 mm])
-    outline = outer - inner
+  // The jaw is one flat outline that prints on its back, so its layers run round the bend
+  sketch jaw_plan on xz(-back) {
+    top = rect(gap + 35 mm, 16 mm, center: [gap / 2 + 8.5 mm, -8 mm], corner: [2 mm, 3 mm, 3 mm, 0 mm])
+    inner = rect(8 mm, span + 6 mm, center: [x0 - 4 mm, -13 mm - span / 2], corner: [2 mm, 2 mm, 0 mm, 0 mm])
+    outer = rect(9 mm, span + 6 mm, center: [x0 + gap + 4.5 mm, -13 mm - span / 2], corner: [2 mm, 2 mm, 0 mm, 0 mm])
+    corners = polygon([[x0 - 1 mm, -15 mm], [x0 + gap + 1 mm, -15 mm], [x0 + gap + 1 mm, -20 mm], [x0 + gap, -20 mm], [x0 + gap - 4 mm, -16 mm], [x0 + 4 mm, -16 mm], [x0, -20 mm], [x0 - 1 mm, -20 mm]])
+    outline = top + inner + outer + corners
   }
-  hook = extrude(hook_plan, 20 mm)
+  jaw = extrude(jaw_plan, 13 mm)
 
-  // The thumbscrew runs through the front jaw
-  screw_hole = hole(hook.front, at: [5 mm, -24 mm - span * 0.66], d: 11.1 mm, depth: 15 mm)
-  screw_thread = thread(screw_hole.wall, pitch: 2 mm, depth: 0.8 mm, angle: 90 deg, from: hook.front)
+  // Two springy tines. Their heads snap round the body's waist, and bend along the layers
+  sketch tine_plan on xz(-back) {
+    tine = polygon([[5.2 mm, -16 mm], [9 mm, -16 mm], [9 mm, 0], [7.6 mm, 11 mm], [7.6 mm, 15.65 mm], [6.8 mm, 16.45 mm], [2.8 mm, 16.45 mm], [2.8 mm, 13.4 mm], [5.2 mm, 13.4 mm]])
+    tines = tine + mirror(tine, across: y)
+  }
+  tines = extrude(tine_plan, back + 3.6 mm)
 
-  frame bolt_side = place(origin: [5 mm, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
-  pivot_hole = hole(bolt_side, at: [0, 0], d: 5.4 mm)
+  // Below the tines their front edges slope back into ribs, which stiffen the mount and keep the hose between them
+  sketch rib_plan on yz(9.5 mm) {
+    slope = polygon([[-5 mm, -4 mm], [-3.6 mm, -4 mm], [4.6 mm, -15 mm], [4.6 mm, -30 mm], [-5 mm, -30 mm]])
+  }
+  rib_slope = cut(rib_plan, depth: 19 mm)
 
-  frame pivot = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
-  frame screw_seat = place(hook.front, at: [5 mm, -24 mm - span * 0.66])
-  frame print_bed = place(hook.left, at: [0, 0])
+  // The pocket for the waist, and a bevel that leads it in from the front. The back is narrower, to stop the nozzle there
+  sketch pocket_plan on xy(20 mm) {
+    pocket = polygon([[-3.75 mm, -2.3 mm], [-3.75 mm, 2.3 mm], [-3.5 mm, 2.5 mm], [-2.8 mm, 3.3 mm], [2.8 mm, 3.3 mm], [3.5 mm, 2.5 mm], [3.75 mm, 2.3 mm], [3.75 mm, -2.3 mm], [grip, -2.7 mm], [grip + 0.7 mm, -3.85 mm], [-grip - 0.7 mm, -3.85 mm], [-grip, -2.7 mm]])
+  }
+  pocket = cut(pocket_plan, depth: 10 mm)
+
+  // The thumbscrew runs through the outer jaw
+  frame screw_seat = place(origin: [x0 + gap + 9 mm, 10.4 mm, zs], z: [1, 0, 0], x: [0, 1, 0])
+  sketch screw_plan on screw_seat { bore = circle(d: 6.8 mm) }
+  screw_hole = cut(screw_plan, depth: 10 mm)
+  screw_thread = thread(screw_hole.walls, pitch: 2 mm, depth: 0.8 mm, angle: 90 deg, from: jaw.right)
+
+  frame hose_line = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(jaw.start, at: [0, 0])
 }
