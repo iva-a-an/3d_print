@@ -16,6 +16,7 @@ outlet_d  = 1.6;   // outlet hole (smaller uses less water, but blocks more easi
 cap_d     = 13.6;
 posts     = 6;     // posts between the spray windows
 post_w    = 1.6;
+squeeze   = 0.15;  // how hard the cap's two friction pads press on the body's thread (0 = loose, 0.3 = very stiff)
 
 /* [Snap fit, all mounts] */
 grip      = 3.35;  // half the gap between the tine heads (smaller = harder snap, 3.1 to 3.5)
@@ -100,8 +101,15 @@ module cap() {
                 polygon([[3,1.2],[5.6,1.2],[5.6,4.7],[4.8,4.7],[4,3.3],[3,3.3]]);
         }
         translate([0,0,4.7]) thread_rod(4.85, 7, 1.5, 0.55, inner = true);
+        cap_reliefs();
     }
+    // two friction pads rub on the body's thread, so the cap turns stiffly and stays where it is set
+    if (squeeze > 0) for (a = [10, 190]) rotate(a) rotate([90,0,0]) translate([0,0,-1.5]) linear_extrude(3)
+        polygon([[5.15-squeeze,7.6],[5.9,7.2],[5.9,10.1],[5.65,10.1],[5.15-squeeze,9.3]]);
 }
+// Clearance beside the pads, so that the cap's ring can bend instead of jamming
+module cap_reliefs() for (a = [100, 280]) rotate(a) translate([0,0,6.6]) linear_extrude(5)
+    intersection() { circle(d = 11.2); translate([3,-4]) square([4,8]); }
 
 // ---------- mounts: drawn with the nozzle standing at the origin, then laid on their backs ----------
 module on_back(back) translate([0,0,back]) rotate([-90,0,0]) children();

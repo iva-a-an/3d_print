@@ -8,6 +8,7 @@ part "Spray cap" {
   param cap_d = 13.6 mm in 13..16 mm "Cap diameter"
   param posts: count = 6 in 4..8 "Posts between the spray windows"
   param post_w = 1.6 mm in 1.2..2 mm "Post width"
+  param squeeze = 0.15 mm in 0..0.3 mm "Squeeze of the friction pads, each side (bigger turns harder)"
   let phase = 245 deg // lines the thread up with the body
 
   // Drawn roof down, as it prints. Small flutes give wet fingers a grip
@@ -48,6 +49,22 @@ part "Spray cap" {
   fins = spin(fin, count: posts, about: z)
 
   cap_thread = thread(inside.wall(half.edge[1]), pitch: 1.5 mm, depth: 0.55 mm, angle: 90 deg, length: 5 mm, from: cap.end)
+
+  // Two pads that rub on the body's thread, so that the cap stays where it's turned. The cap's ring bends a little to let them, along its layers
+  // why: the first print turned too loosely. The pads sit between two flutes, where the ring is thickest, and slope at the mouth to start easily
+  let pad_at = 10 deg
+  frame pad_plane = place(origin: [0, 0, 0], z: [sin(pad_at), -cos(pad_at), 0], x: [cos(pad_at), sin(pad_at), 0])
+  sketch pad_plan on pad_plane { pad = polygon([[5.15 mm - squeeze, 7.6 mm], [5.9 mm, 7.2 mm], [5.9 mm, 10.1 mm], [5.65 mm, 10.1 mm], [5.15 mm - squeeze, 9.3 mm]]) }
+  friction_pad = extrude(pad_plan, 3 mm, both: true)
+  friction_pads = spin(friction_pad, count: 2, about: z)
+
+  // Clearance at the two sides, where the ring narrows as the pads push it oval. Without it, the threads would jam
+  sketch relief_plan on xy(11 mm) {
+    round_bore = circle(d: 11.2 mm)
+    strips = spin(polygon([[4 mm * cos(pad_at) - 3 mm * sin(pad_at), 4 mm * sin(pad_at) + 3 mm * cos(pad_at)], [4 mm * cos(pad_at) - 7 mm * sin(pad_at), 4 mm * sin(pad_at) + 7 mm * cos(pad_at)], [-4 mm * cos(pad_at) - 7 mm * sin(pad_at), -4 mm * sin(pad_at) + 7 mm * cos(pad_at)], [-4 mm * cos(pad_at) - 3 mm * sin(pad_at), -4 mm * sin(pad_at) + 3 mm * cos(pad_at)]]), count: 2)
+    relief = round_bore - (round_bore - strips)
+  }
+  side_relief = cut(relief_plan, depth: 4.4 mm)
 
   frame mouth = place(origin: [0, 0, 10.8 mm], z: [0, 0, 1], x: [cos(phase), sin(phase), 0])
   frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])

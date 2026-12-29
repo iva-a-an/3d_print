@@ -2,7 +2,7 @@
 
 A tiny adjustable spray nozzle for running many on one line, up to about 12 at a time. It is 13.6 mm across and about 29 mm tall, of which about 11 mm is the hose barb. Each one sits on the end of its own short small hose (about 6 mm), teed off the 19 mm garden hose. The nozzle snaps into any of three mounts: a soil spike, a pole mount or a pot-rim clamp.
 
-**Status:** designed and checked by computer estimate only. Not printed yet, and the presets have not been test-sliced.
+**Status:** first version printed on 2026-12-29. The cap sat too loose, so the cap now has two friction pads inside. The tighter cap has not been printed yet, and nothing has been tested with water. **Don't use the first, loose cap with water.** Only the cap changed: bodies and mounts already printed still fit.
 
 It replaces a much bigger first version, which was never printed and is still in the git history.
 
@@ -12,7 +12,9 @@ It replaces a much bigger first version, which was never printed and is still in
 | File | What it is |
 |---|---|
 | `garden_mister_body.stl` | Nozzle body with the hose barb, about 1.2 g |
-| `garden_mister_cap.stl` | Twist cap with the spray windows, about 0.8 g |
+| `garden_mister_cap.stl` | Twist cap with the spray windows, about 0.8 g. Normal tightness, `squeeze` 0.15 |
+| `garden_mister_cap_squeeze_0.05mm.stl` | The same cap, easier to turn |
+| `garden_mister_cap_squeeze_0.25mm.stl` | The same cap, stiffer to turn |
 | `garden_mister_spike.stl` | Mount for soil, about 15 g |
 | `garden_mister_pole_mount.stl` | Mount for poles of about 8 to 50 mm |
 | `garden_mister_rim_clamp.stl`, `garden_mister_rim_screw.stl` | Mount for pot rims up to 18 mm thick |
@@ -46,6 +48,15 @@ ASA. **Print one body, cap and spike first.** Test the hose, thread and snap bef
 - Clean the brim off the outlet face of the body: the cap shuts on the small bevel there.
 - Keep the door and lid closed, and let the plate cool with the door shut. More on ASA: `../hydroponic/orca_profiles/asa_print_settings.md`
 
+## Choosing the cap
+How tight the cap feels depends a lot on the printer, so print all three caps and compare. They look alike, so mark each one with a pen as you take it off the bed.
+
+1. Start with 0.05, on a body you already have. Screw it fully on and off a few times.
+2. Go on to 0.15, then 0.25, only while the cap is still too easy to turn. Stop if one jams or creaks, as forcing it could crack the cap.
+3. Keep the one that turns firmly with your fingers and stays where you leave it. If 0.25 is still loose, set `squeeze` to 0.3 in the .scad and export the cap again.
+
+The pads wear with use and ASA relaxes over time, so check now and then that the cap still turns stiffly.
+
 ## Fitting
 1. Pick any strings out of the water hole with a toothpick. Don't widen it.
 2. Cut the small hose square, warm the end in hot tap water, and push it over the barb up to the flange. Tug it to check that it holds.
@@ -65,7 +76,7 @@ A cap a little open is meant to give the finest drops, and one full turn the mos
 | Hose too loose or too tight | `barb_d`, `shank_d` |
 | Too much water, or the far misters are weak | `outlet_d` down (blocks more easily) |
 | Nozzle too hard to snap in / too loose | `grip` up / down, 0.1 at a time |
-| Cap thread too tight | open it with a few turns back and forth first; then ask for more clearance |
+| Cap too loose / too tight | `squeeze` up / down (0 to 0.3), 0.05 at a time |
 
 ## Checks (estimates, not tests of a printed part)
 For a typical ASA print. A print with badly bonded layers would fail at least five of the six.
@@ -76,7 +87,9 @@ For a typical ASA print. A print with badly bonded layers would fail at least fi
 | 30 N knock on the nozzle, from the side | 1.38 | 1.2 | Estimated pass |
 | 120 N push into firm soil | 1.66 | 1.5 | Estimated pass |
 | 20 N sideways tug on the barb | 1.58 | 1.5 | Narrow estimated pass |
-| Cap shut too hard, 105 N on its cone | 1.69 | 1.5 | Estimated pass |
+| Cap shut too hard, 105 N on its cone | 1.56 | 1.5 | Narrow estimated pass |
 | 100 N clamping a pot rim | 1.82 | 1.5 | Estimated pass |
+
+Turning force at the cap's edge, simulated: about 44 N with a typical print at 0.15, but only about 2.5 N if the printer prints loose. It could be off by half. The water pushes on the cap only at the small outlet, a few newtons by hand estimate, so the pads are mainly meant to stop knocks and vibration loosening it.
 
 Not included: sun damage, creep, repeated snapping and long-term water pressure. How fine the drops are and how far they fly are untested, and it won't make a true fog. Have someone qualified check the design before relying on it.
