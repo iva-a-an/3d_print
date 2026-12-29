@@ -1,0 +1,93 @@
+partdown 3
+part "Wall mount" {
+  // why: the user chose ASA, since it goes outdoors in the sun
+  material "ASA" (density: 1070 kg/m3)
+  color "#2f6b57"
+  made by print(walls: 6, infill: 100)
+  or made by print(walls: 6, infill: 100), material "PETG", warning "PETG softens and ages sooner in full sun."
+  or made by print(process: "SLS"), material "PA12"
+
+  param grip = 84 mm in 70..110 mm "Grip length"
+  param plate_t = 14 mm in 12..16 mm "Wall plate thickness"
+  param screw_d = 6 mm in 5..7 mm "Wall screw holes"
+
+  // why: everything grows from the flat side at x = -31, which goes on the bed. The layers then lie in the plane that the pole bends the mount in.
+  let side = -31 mm
+  let face = -2 mm
+  let front = -(plate_t + 16 mm + grip)
+
+  // why: the user wants at least 25 mm of width to span a brick joint. This is 56 mm, and the screw rows are 117 mm apart, so a level joint can run between them.
+  sketch plate_plan on xz {
+    outline = polygon([[side + 5 mm, -72 mm], [20 mm, -72 mm], [25 mm, -67 mm], [25 mm, 58 mm], [20 mm, 63 mm], [side + 5 mm, 63 mm], [side, 58 mm], [side, -67 mm]])
+  }
+  plate = extrude(plate_plan, plate_t)
+  plate_edges = chamfer(edges(plate.front, plate.sides), 1.5 mm)
+
+  // The arm and its brace, drawn from the side in one sweep
+  let run = 60 mm
+  let drop = 31 mm
+  let sweep_r = (run * run + drop * drop) / (2 * drop)
+  let low_y = -plate_t - run
+  // The same again above, for sideways knocks and upward pulls
+  let rise = 22 mm
+  let top_r = (40 mm * 40 mm + rise * rise) / (2 * rise)
+  sketch arm_side on yz(side) {
+    outline = path([-plate_t / 2, 21 mm + rise], line([-plate_t, 21 mm + rise]), arc([-plate_t - 40 mm, 21 mm], center: [-plate_t - 40 mm, 21 mm + top_r], way: cw), line([front + 6 mm, 21 mm]), arc([front, 15 mm], center: [front + 6 mm, 15 mm], way: ccw), line([front, -15 mm]), arc([front + 6 mm, -21 mm], center: [front + 6 mm, -15 mm], way: ccw), line([low_y, -21 mm]), arc([-plate_t, -21 mm - drop], center: [low_y, -21 mm - sweep_r], way: cw), line([-plate_t / 2, -21 mm - drop]))
+  }
+  arm = extrude(arm_side, face - side)
+
+  // Side buttresses above and below the clamp, meant to keep a sideways knock from bending the plate across its layers
+  let brace_y = -plate_t - 28 mm
+  sketch brace_side on yz(face - 1 mm) {
+    outline = path([-plate_t / 2, -27 mm], line([brace_y, -27 mm]), line([brace_y, -21 mm - sweep_r + sqrt(sweep_r * sweep_r - (brace_y - low_y) * (brace_y - low_y))]), arc([-plate_t, -21 mm - drop], center: [low_y, -21 mm - sweep_r], way: cw), line([-plate_t / 2, -21 mm - drop]))
+  }
+  brace = extrude(brace_side, 26.4 mm)
+  let top_start = -plate_t - 40 mm + sqrt(top_r * top_r - (top_r - 6 mm) * (top_r - 6 mm))
+  sketch top_side on yz(face - 1 mm) {
+    outline = path([-plate_t / 2, 27 mm], line([-plate_t / 2, 21 mm + rise]), line([-plate_t, 21 mm + rise]), arc([top_start, 27 mm], center: [-plate_t - 40 mm, 21 mm + top_r], way: cw))
+  }
+  top_brace = extrude(top_side, 26.4 mm)
+  // why: it leaves the arm smoothly, since a sharp start here was the mount's weakest spot
+  let slope_r = (25 mm * 25 mm + 28 mm * 28 mm) / (2 * 25 mm)
+  sketch brace_slope on xy(-20 mm) { off = path([face, brace_y - 10 mm], line([face, brace_y]), arc([23 mm, -plate_t], center: [face + slope_r, brace_y], way: cw), line([40 mm, -plate_t]), line([40 mm, brace_y - 10 mm])) }
+  brace_cut = cut(brace_slope, depth: 33 mm)
+  let top_dy = -plate_t - top_start
+  let top_dx = 19 mm
+  let top_slope_r = (top_dx * top_dx + top_dy * top_dy) / (2 * top_dx)
+  sketch top_slope on xy(44 mm) { off = path([face, top_start - 10 mm], line([face, top_start]), arc([face + top_dx, -plate_t], center: [face + top_slope_r, top_start], way: cw), line([40 mm, -plate_t]), line([40 mm, top_start - 10 mm])) }
+  top_cut = cut(top_slope, depth: 24 mm)
+
+  // Spreads sideways knocks into the plate
+  brace_roots = fillet(edges(brace.top + top_brace.bottom, arm.end, concave), 6 mm)
+  root = fillet(edges(arm.end, plate.front, concave), 15 mm)
+
+  // why: a wide 120 deg V pushes the layers apart far less than a 90 deg one when the clamp is overtightened
+  let groove = 3.8 mm
+  // why: the V stops 16 mm before the plate, so the corner that carries the most load stays solid. That end is also the pole's stop.
+  // The V that holds any pole from 8 to 12 mm on two lines, with a round root so that it can't start a split
+  sketch v_plan on xz(-front + 5 mm) {
+    v = polygon([[face - groove, 0], [face + 3 mm, (groove + 3 mm) * tan(60 deg)], [face + 3 mm, -(groove + 3 mm) * tan(60 deg)]], corner: [2.5 mm, 0, 0])
+  }
+  v_groove = cut(v_plan, depth: grip + 5 mm)
+
+  // Rounds the groove's blind end, so that layers don't start to part there
+  v_end = fillet(edges(v_groove.floor, v_groove.walls), 1.5 mm)
+
+  // Eases the pole's edge at the mouth, where it presses hardest
+  mouth = chamfer(edges(v_groove.walls, arm.front), 2 mm)
+
+  // Clamp screws pass above and below the pole. The nuts sit on washers on the flat outer side.
+  clamp_holes = hole(arm.start, at: [[-front - 11 mm, 13 mm], [-front - 11 mm, -13 mm], [plate_t + 27 mm, 13 mm], [plate_t + 27 mm, -13 mm]], d: 5.5 mm)
+
+  // Four wall screws, clear of the arm so that a driver reaches them, with room for wide washers
+  wall_screws = hole(plate.front, at: [[-19 mm, 54 mm], [15 mm, 54 mm], [-19 mm, -63 mm], [15 mm, -63 mm]], d: screw_d)
+
+  // Lets the plate straddle a proud mortar joint, so an uneven wall doesn't bend it across the layers
+  sketch relief_plan on yz { gap = rect(1.6 mm, 30 mm, center: [0, -16 mm]) }
+  relief = cut(relief_plan)
+
+  frame print_bed = place(arm.start, at: [0, 0])
+  frame clamp = place(origin: [face, front + grip / 2, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame nut_seats = axis(clamp_holes, at: arm.start)
+  frame wall_holes = axis(wall_screws, at: plate.front)
+}

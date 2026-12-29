@@ -1,0 +1,15 @@
+partdown 3
+part "Bamboo pole" {
+  material "Bamboo" (density: 700 kg/m3)
+  color "#d3ae63"
+  bought
+  designation "Bamboo pole {d:mm} x 1500 mm"
+  param d = 10 mm in 8..12 mm "Diameter"
+  param length = 400 mm in 200..1500 mm "Length"
+  sketch plan on xy { outline = circle(d: d) - circle(d: d * 0.45) }
+  cane = extrude(plan, length)
+  // rough: a real cane's joints vary, so keep them out of the clamp
+  sketch joints_plan on xz { ring = rect(d / 2 + 0.6 mm - d * 0.3, 2.5 mm, center: [(d / 2 + 0.6 mm + d * 0.3) / 2, 150 mm], corner: 0.6 mm) }
+  joint_one = revolve(joints_plan, axis: y)
+  frame tail = place(cane.start, at: [0, 0])
+}

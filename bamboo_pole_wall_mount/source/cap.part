@@ -1,0 +1,43 @@
+partdown 3
+part "Clamp cap" {
+  use mount = part("mount.part")
+  material "ASA" (density: 1070 kg/m3)
+  color "#2f6b57"
+  made by print(walls: 6, infill: 100)
+  or made by print(walls: 6, infill: 100), material "PETG", warning "PETG softens and ages sooner in full sun."
+  or made by print(process: "SLS"), material "PA12"
+
+  param thick = 20 mm in 15..20 mm "Cap thickness at the screws"
+  let grip = mount.grip
+
+  // A rigid bar: it moves as a whole, so nothing has to flex to fit another pole. Overtightened screws set its thickness.
+  // why: it prints flat on its back, groove up, so the layers lie in the plane that the four screws bend it in, both ways
+  sketch end_view on xz(-grip / 2) {
+    outline = polygon([[0, -21 mm], [thick - 2 mm, -21 mm], [thick, -19 mm], [thick, 19 mm], [thick - 2 mm, 21 mm], [0, 21 mm]])
+  }
+  bar = extrude(end_view, grip)
+
+  // The same V as in the mount
+  sketch v_plan on xz(-grip) {
+    v = polygon([[3.8 mm, 0], [-3 mm, 6.8 mm * tan(60 deg)], [-3 mm, -6.8 mm * tan(60 deg)]], corner: [2.5 mm, 0, 0])
+  }
+  v_groove = cut(v_plan, both: true, depth: 4 * grip)
+
+  // why: a shallow relief makes the pole bear only next to the screws, so that tightening them doesn't bow the cap
+  sketch relief_v on xz {
+    v = polygon([[4.4 mm, 0], [-3 mm, 7.4 mm * tan(60 deg)], [-3 mm, -7.4 mm * tan(60 deg)]], corner: [2.5 mm, 0, 0])
+  }
+  v_relief = cut(relief_v, both: true, depth: grip - 56 mm)
+
+  // Eases the edges that press on the pole at both ends
+  mouths = chamfer(edges(v_groove.walls, bar.start + bar.end), 2 mm)
+
+  let y = grip / 2 - 11 mm
+  frame back = place(origin: [thick, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  clamp_holes = hole(back, at: [[-y, 13 mm], [-y, -13 mm], [y, 13 mm], [y, -13 mm]], d: 5.5 mm)
+  end_edges = chamfer(edges(bar.start + bar.end, bar.right), 2 mm)
+
+  frame print_bed = place(bar.right, at: [0, 0])
+  frame face = place(origin: [0, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  frame screw_seats = axis(clamp_holes, at: bar.right)
+}

@@ -1,0 +1,18 @@
+partdown 3
+part "Clamp screw" {
+  material "304 stainless"
+  color "#c4c8cc"
+  bought
+  designation "Stainless socket head screw M5 x {length:mm} (ISO 4762)"
+  param length = 70 mm in 65..80 mm "Length"
+  // The washer is drawn as part of the head
+  sketch washer_plan on xy { ring = circle(d: 15 mm) }
+  washer = extrude(washer_plan, 1.2 mm)
+  sketch head_plan on washer.top { head = circle(d: 8.5 mm) }
+  head = extrude(head_plan, 5 mm)
+  sketch socket_plan on head.top { hex = ngon(6, across: 4 mm) }
+  socket = cut(socket_plan, depth: 2 mm)
+  sketch shank_plan on xy(1.2 mm) { rod = circle(d: 5 mm) }
+  shank = extrude(shank_plan, length, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

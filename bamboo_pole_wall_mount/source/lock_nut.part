@@ -1,0 +1,13 @@
+partdown 3
+part "Lock nut" {
+  material "304 stainless"
+  color "#c4c8cc"
+  bought
+  designation "Stainless lock nut M5 (DIN 985)"
+  sketch plan on xy { hex = ngon(6, across: 8 mm) - circle(d: 5 mm) }
+  nut = extrude(plan, 5 mm)
+  // The washer is drawn as part of the nut
+  sketch washer_plan on nut.top { ring = circle(d: 15 mm) - circle(d: 5 mm) }
+  washer = extrude(washer_plan, 1.2 mm)
+  frame seat = place(washer.top, at: [0, 0])
+}
