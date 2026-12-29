@@ -13,7 +13,8 @@ Two dosers that screw onto rigid 1 L nutrient bottles. With the pull cap pushed 
 | `nutrient_doser_A.stl`, `nutrient_doser_B.stl` | Chamber with its screw ring already round it. Keep the two together in the slicer | 1 each |
 | `nutrient_doser_pull_cap.stl` | Pull cap with its stem, green for A and red for B | 2 |
 | `nutrient_doser_washer_tpu.stl` | Soft washer | 2 |
-| `source/` | The model in Partdown, used by the online 3D design | |
+| `nutrient_doser_20ml.scad` | Editable OpenSCAD model of all parts. Set `part` at the top (and `letter` for the doser), then render and export | |
+| `source/` | The same model in Partdown, used by the online 3D design | |
 
 The STLs are in mm and already the right way up, with no supports.
 
@@ -32,8 +33,8 @@ The presets have not been test-sliced. They set the process only, so choose your
 
 ## Trying the fit
 Try the test ring on both bottles. It should spin on by hand for about two turns.
-- Too tight: raise `thread_gap` by 0.2 mm, in both `ring.part` and `test_ring.part`.
-- Jams after one turn: change `thread_pitch` by 0.1 mm in `main.asm`.
+- Too tight: raise `thread_gap` by 0.2 mm in `nutrient_doser_20ml.scad`, and export the test ring again.
+- Jams after one turn: change `thread_pitch` by 0.1 mm there.
 
 ## Putting it together
 1. Hold the chamber and twist the ring until it turns and slides. It isn't meant to come off.
@@ -46,7 +47,7 @@ Try the test ring on both bottles. It should spin on by hand for about two turns
 1. Fill an empty bottle with water, screw the ring on firmly and push the cap in.
 2. Flip it over a sink for a minute. More than an odd drip means the upper O-ring or the washer isn't sealing.
 3. Pull the cap. The dose should run out and stop. If it keeps running, the lower O-ring isn't sealing.
-4. Weigh five doses: 20 ml is 20 g. If the average is off, change `dose` in `main.asm`.
+4. Weigh five doses: 20 ml is 20 g. If the average is off, change `dose_ml` in `nutrient_doser_20ml.scad` by the difference, then print the dosers and pull caps again.
 
 ## Using it
 1. Wear gloves. Push the cap in and flip the bottle over the bucket, leaning it a little.
