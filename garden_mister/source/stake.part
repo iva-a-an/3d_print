@@ -1,0 +1,38 @@
+partdown 3
+part "Ground stake" {
+  material "ASA"
+  color "#46604b"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+
+  param depth = 115 mm in 80..140 mm "Length in the soil"
+  param rise = 60 mm in 50..90 mm "Height of the pivot above the foot bar"
+  param width = 18 mm in 16..22 mm "Shaft width"
+  param thick = 14 mm in 12..14 mm "Shaft thickness"
+  let w = width / 2
+
+  // The whole stake is one flat outline, a blade that is widest at the soil line, where it bends most. It prints lying down with its layers along its length
+  sketch outline_plan on xz(-thick / 2) {
+    shaft = polygon([[-2.5 mm, -depth], [2.5 mm, -depth], [w + 1 mm, -depth + 42 mm], [w + 8 mm, 0], [w + 8 mm, 13 mm], [w, 24 mm], [w, rise - 15 mm], [5 mm, rise - 11 mm], [5 mm, rise + 6 mm], [-5 mm, rise + 6 mm], [-5 mm, rise - 11 mm], [-w, rise - 15 mm], [-w, 24 mm], [-w - 8 mm, 13 mm], [-w - 8 mm, 0], [-w - 1 mm, -depth + 42 mm]])
+    bar = rect(70 mm, 13 mm, center: [0, 6.5 mm], corner: 4 mm)
+    outline = round(shaft + bar, 1.5 mm)
+  }
+  stake = extrude(outline_plan, thick)
+
+  // Thins the point so that it parts the soil
+  sketch point_plan on yz {
+    wedge = polygon([[-thick / 2 - 1 mm, -depth - 1 mm], [thick / 2 - 5 mm, -depth - 1 mm], [thick / 2 - 5 mm, -depth], [-thick / 2, -depth + 30 mm], [-thick / 2 - 1 mm, -depth + 30 mm]])
+  }
+  point = cut(point_plan)
+
+  // Softens the upper edges for the hand and the foot
+  soft_front = chamfer(edges(stake.front, stake.sides), 1.2 mm)
+  // Screw it to a post, or tie it to a cane, by these
+  tie_holes = hole(stake.front, at: [[-27 mm, 6.5 mm], [27 mm, 6.5 mm]], d: 4.6 mm)
+
+  frame bolt_side = place(origin: [5 mm, 0, rise], z: [1, 0, 0], x: [0, 1, 0])
+  pivot_hole = hole(bolt_side, at: [0, 0], d: 5.4 mm)
+
+  frame pivot = place(origin: [0, 0, rise], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(stake.back, at: [0, 0])
+}

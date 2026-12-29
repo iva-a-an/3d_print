@@ -1,0 +1,12 @@
+partdown 3
+part "O-ring 9 x 2" {
+  material "EPDM" (density: 1150 kg/m3)
+  color "#2b2b2b"
+  bought
+  designation "O-ring 9 mm inside x 2 mm thick, EPDM or NBR 70"
+
+  // Drawn as squeezed between the body and the cap
+  sketch section on xz { squashed = ellipse(1.7 mm, 2.3 mm, center: [5.55 mm, 0]) }
+  ring = revolve(section, axis: y)
+  frame middle = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

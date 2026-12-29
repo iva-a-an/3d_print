@@ -1,0 +1,14 @@
+partdown 3
+part "Cap stop screw" {
+  material "304 stainless"
+  color "#c3c7ca"
+  bought
+  designation "Grub screw M3 x 5, stainless"
+
+  // Flush in the cap's flute, with its tip in the body's stop groove
+  sketch section on xy { rod = circle(d: 3 mm) }
+  rod = extrude(section, 5 mm, down: true)
+  sketch key_plan on rod.top { hex = ngon(6, across: 1.5 mm) }
+  key = cut(key_plan, depth: 1.8 mm)
+  frame seat = place(origin: [0, 0, -0.2 mm], z: [0, 0, -1], x: [0, 1, 0])
+}

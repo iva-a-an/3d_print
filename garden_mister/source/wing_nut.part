@@ -1,0 +1,17 @@
+partdown 3
+part "Wing nut" {
+  material "304 stainless"
+  color "#c3c7ca"
+  bought
+  designation "Wing nut M5, stainless"
+
+  sketch hub_plan on xz { half = polygon([[0, 0], [5 mm, 0], [4.2 mm, 6 mm], [0, 6 mm]]) }
+  hub = revolve(hub_plan, axis: y)
+  sketch wing_plan on xz(-1.1 mm) {
+    wing = polygon([[2.5 mm, 1 mm], [6 mm, 1.5 mm], [12.5 mm, 8 mm], [11.5 mm, 12 mm], [8 mm, 11.5 mm], [2.5 mm, 5.5 mm]], corner: [0 mm, 1 mm, 1.5 mm, 1.5 mm, 1.5 mm, 0 mm])
+    outline = wing + mirror(wing, across: y)
+  }
+  wings = extrude(wing_plan, 2.2 mm)
+  bore = hole(hub.bottom, at: [0, 0], d: 5.1 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

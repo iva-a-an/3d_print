@@ -1,0 +1,32 @@
+partdown 3
+part "Pot rim clamp" {
+  material "ASA"
+  color "#46604b"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+
+  param gap = 22 mm in 12..40 mm "Widest rim"
+  param span = 24 mm in 20..40 mm "Depth over the rim"
+
+  // The same narrow top as the stake. It prints on its side, so the hook's layers run round the bend
+  sketch top_plan on yz(-5 mm) { blade = rect(14 mm, 22 mm, center: [0, -5 mm], corner: [0 mm, 0 mm, 1.5 mm, 1.5 mm]) }
+  blade = extrude(top_plan, 10 mm)
+
+  sketch hook_plan on yz(-5 mm) {
+    outer = rect(gap + 27 mm, span + 12 mm, center: [-gap / 2 - 6.5 mm, -18 mm - span / 2], corner: 4 mm)
+    inner = rect(gap, span + 5 mm, center: [-gap / 2 - 6 mm, -24 mm - span / 2 - 2.5 mm], corner: [0 mm, 0 mm, 3 mm, 3 mm])
+    outline = outer - inner
+  }
+  hook = extrude(hook_plan, 20 mm)
+
+  // The thumbscrew runs through the front jaw
+  screw_hole = hole(hook.front, at: [5 mm, -24 mm - span * 0.66], d: 11.1 mm, depth: 15 mm)
+  screw_thread = thread(screw_hole.wall, pitch: 2 mm, depth: 0.8 mm, angle: 90 deg, from: hook.front)
+
+  frame bolt_side = place(origin: [5 mm, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  pivot_hole = hole(bolt_side, at: [0, 0], d: 5.4 mm)
+
+  frame pivot = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame screw_seat = place(hook.front, at: [5 mm, -24 mm - span * 0.66])
+  frame print_bed = place(hook.left, at: [0, 0])
+}

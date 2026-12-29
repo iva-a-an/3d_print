@@ -1,0 +1,36 @@
+partdown 3
+part "Pole mount" {
+  material "ASA"
+  color "#46604b"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+
+  param reach = 32 mm in 28..50 mm "Pivot to the pole"
+  param tie_w = 5.4 mm in 3..8 mm "Slot for the cable ties"
+
+  // The same narrow top as the stake, on an arm that carries the pole beside the nozzle, clear of the spray
+  sketch outline_plan on xz(-7 mm) {
+    arm = polygon([[-5 mm, 6 mm], [-5 mm, -11 mm], [-9 mm, -16 mm], [-reach, -16 mm], [-reach, -52 mm], [-reach + 14 mm, -52 mm], [9 mm, -26 mm], [9 mm, -15 mm], [5 mm, -11 mm], [5 mm, 6 mm]])
+    outline = round(arm, 1.5 mm)
+  }
+  arm = extrude(outline_plan, 14 mm)
+
+  // A V sits square on any round pole from about 8 to 50 mm
+  sketch vee_plan on xy {
+    vee = polygon([[-reach - 1 mm, -6 mm], [-reach + 5 mm, 0], [-reach - 1 mm, 6 mm]])
+  }
+  vee = cut(vee_plan)
+
+  soft_front = chamfer(edges(arm.front, arm.sides), 0.8 mm)
+  // Two cable ties hold it to the pole
+  sketch tie_plan on arm.front {
+    slots = repeat(rect(2.4 mm, tie_w, center: [-reach + 10.5 mm, 0]), at: [[0, -23 mm], [0, -44 mm]])
+  }
+  tie_slots = cut(tie_plan)
+
+  frame bolt_side = place(origin: [5 mm, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  pivot_hole = hole(bolt_side, at: [0, 0], d: 5.4 mm)
+
+  frame pivot = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(arm.back, at: [0, 0])
+}

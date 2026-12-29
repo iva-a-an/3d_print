@@ -1,0 +1,35 @@
+partdown 3
+part "Hose gland" {
+  material "ASA"
+  color "#46604b"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+
+  // rough: the hose is only known to be about 6 mm, so this suits 6 to 7 mm outside
+  param hose_od = 6.5 mm in 5.5..7.5 mm "Hose outside diameter"
+  let hole_r = hose_od / 2 + 0.3 mm
+
+  // Fluted head to turn by hand
+  sketch head_plan on xy {
+    outline = circle(d: 20 mm) - spin(circle(d: 3 mm, center: [10.6 mm, 0]), count: 14)
+  }
+  head = extrude(head_plan, 6.5 mm)
+  head_edge = chamfer(edges(head.start, head.sides), 0.6 mm)
+
+  // Screws up into the body, round the hose
+  sketch stem_plan on head.top { stem = circle(d: 15 mm) }
+  stem = extrude(stem_plan, 9.5 mm)
+  stem_edge = chamfer(edges(stem.end, stem.sides), 0.9 mm)
+
+  // The cone squeezes the hose behind the barb's mushroom. The bell mouth stops the hose kinking
+  sketch hole_plan on xz {
+    half = polygon([[0, 0], [hole_r + 1.5 mm, 0], [hole_r, 2.5 mm], [hole_r, 16 mm - (5.05 mm - hole_r) / tan(15 deg)], [5.05 mm, 16 mm], [0, 16 mm]])
+  }
+  hose_hole = cut(hole_plan, axis: y)
+
+  gland_thread = thread(stem.sides, pitch: 2 mm, depth: 0.8 mm, angle: 90 deg, from: head.top)
+
+  let phase = 345 deg // lines the thread up with the body
+  frame seat = place(origin: [0, 0, 8 mm], z: [0, 0, 1], x: [cos(phase), sin(phase), 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}
