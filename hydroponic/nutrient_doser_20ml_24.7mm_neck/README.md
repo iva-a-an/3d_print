@@ -1,8 +1,8 @@
-# Screw-on 20 ml nutrient dosers, A and B
+# Flip-over 20 ml nutrient dosers, A and B
 
-Two dosers that screw onto 1 L nutrient bottles. Squeeze the bottle until the chamber fills past its side windows, let go so the extra drains back to about 20 ml, then tip to pour.
+Two dosers that screw onto rigid 1 L nutrient bottles. With the pull cap pushed in, flip the bottle over and the chamber fills. Pull the cap and it is meant to shut the bottle, then pour about 20 ml.
 
-**Status:** not printed yet. The fit and the dose are calculated, not tested. The bottle must be soft enough to squeeze.
+**Status:** not printed yet. The fit, the filling and the dose are calculated, not tested. This replaces an earlier version that needed a squeezable bottle.
 
 ![Preview](preview.png)
 
@@ -11,19 +11,24 @@ Two dosers that screw onto 1 L nutrient bottles. Squeeze the bottle until the ch
 |---|---|---|
 | `nutrient_doser_test_ring.stl` | Short thread test. Print this first | 1 |
 | `nutrient_doser_A.stl`, `nutrient_doser_B.stl` | Chamber with its screw ring already round it. Keep the two together in the slicer | 1 each |
-| `nutrient_doser_cover_A.stl`, `nutrient_doser_cover_B.stl` | Spout covers, green for A and red for B | 1 each |
+| `nutrient_doser_pull_cap.stl` | Pull cap with its stem, green for A and red for B | 2 |
 | `nutrient_doser_washer_tpu.stl` | Soft washer | 2 |
 | `source/` | The model in Partdown, used by the online 3D design | |
 
-The STLs are in mm and already the right way up, with no supports. You also need 1 m of PE tube, 6 mm outside and 4 mm inside.
+The STLs are in mm and already the right way up, with no supports.
+
+## To buy
+- 4 O-rings, 8 mm inside and 2 mm thick, EPDM or nitrile, plus spares
+- Food-grade silicone grease. Not petroleum jelly, which swells EPDM
 
 ## Printing
 | Part | Filament | Preset in `orca_profiles/` |
 |---|---|---|
-| Test ring, dosers, covers | PETG (clear for the dosers) | `Nutrient Doser - PETG 0.20mm`: 5 walls, 100 % infill |
+| Test ring, dosers | PETG (clear for the dosers) | `Nutrient Doser - PETG 0.20mm`: 5 walls, 100 % infill |
+| Pull caps | PETG | `Nutrient Doser pull cap - PETG 0.16mm`: 5 walls, 100 % infill, 5 mm brim |
 | Washers | TPU | `Nutrient Doser washer - TPU 0.20mm`: 4 walls, 100 % infill, slow |
 
-The presets have not been test-sliced. They set the process only, so choose your own PETG or TPU filament preset. Dry the filament first, as strings can weld the ring to the chamber.
+The presets have not been test-sliced. They set the process only, so choose your own PETG or TPU filament preset. Dry the filament first, as strings can weld the ring to the chamber. Print both pull caps together so each layer can cool, with the seam in line with a spoke.
 
 ## Trying the fit
 Try the test ring on both bottles. It should spin on by hand for about two turns.
@@ -32,16 +37,26 @@ Try the test ring on both bottles. It should spin on by hand for about two turns
 
 ## Putting it together
 1. Hold the chamber and twist the ring until it turns and slides. It isn't meant to come off.
-2. Stand the tube in the bottle, mark it at the rim, add 5 mm and cut. Cut the bottom end at a slant.
-3. Push the square end into the chamber until it wedges. Turn the tube so its curl leans away from the spout.
-4. Slide the washer up over the tube, flat against the foot.
-5. Test with plain water. Weigh five doses, without squeezing while you pour: 20 ml is 20 g. A full bottle may add about 1 to 3 ml. If the average is off, change `dose` in `main.asm`.
+2. Sand any seam off the narrow bores at each end of the chamber and off the two O-ring grooves.
+3. Stretch two O-rings onto each stem and wipe on a thin smear of silicone grease.
+4. Line up the slots in the cap with the lugs on the spout and push it all the way in. Looking at the outlet, turn it anticlockwise past the small bump until it slides.
+5. Slip the washer over the lower plug, flat against the foot.
+
+## Testing with water
+1. Fill an empty bottle with water, screw the ring on firmly and push the cap in.
+2. Flip it over a sink for a minute. More than an odd drip means the upper O-ring or the washer isn't sealing.
+3. Pull the cap. The dose should run out and stop. If it keeps running, the lower O-ring isn't sealing.
+4. Weigh five doses: 20 ml is 20 g. If the average is off, change `dose` in `main.asm`.
 
 ## Using it
-- Wear gloves. Keep doser A on A and B on B.
-- Stir A into the bucket before adding B.
-- The covers don't seal and aren't child-resistant. Refit the bottle's own cap for storage.
-- Keep fitted bottles out of the sun, as warmth can push feed up into the chamber.
+1. Wear gloves. Push the cap in and flip the bottle over the bucket, leaning it a little.
+2. Wait until the bubbles stop, about 5 to 10 seconds.
+3. Pull the cap to pour. Push it in and wait again for another dose.
+4. After the last dose, turn the bottle upright before pushing the cap in.
+
+- Keep doser A on A and B on B. Stir A into the bucket before adding B.
+- The pull cap isn't child-resistant. Refit the bottle's own cap for storage.
+- To wash it, take the doser off the bottle first. Push the cap in, turn it clockwise past the bump and pull.
 - Don't use the dosers for pH Up or Down.
 
 ## Measurements (mm)
@@ -54,4 +69,4 @@ Try the test ring on both bottles. It should spin on by hand for about two turns
 
 ## Assumptions to check
 - The thread pitch is 4.2 mm, worked out from the measurements above.
-- The neck opening is at least 15 mm wide inside.
+- The neck opening is about 17 mm inside. It must be over 12 mm for the plug to fit, and it fills slowly below about 15 mm.

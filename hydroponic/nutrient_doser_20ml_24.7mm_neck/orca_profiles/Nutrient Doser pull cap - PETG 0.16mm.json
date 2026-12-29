@@ -1,0 +1,14 @@
+{
+    "type": "process",
+    "name": "Nutrient Doser pull cap - PETG 0.16mm",
+    "inherits": "0.16mm Optimal @Elegoo CC 0.4 nozzle",
+    "from": "User",
+    "version": "2.4.0.15",
+    "print_settings_id": "Nutrient Doser pull cap - PETG 0.16mm",
+    "layer_height": "0.16",
+    "wall_loops": "5",
+    "sparse_infill_density": "100%",
+    "enable_support": "0",
+    "brim_type": "outer_only",
+    "brim_width": "5"
+}
