@@ -3,7 +3,8 @@
 Home 3D-printing projects: hydroponic (NFT) fittings, household repairs, phone cases.
 
 ## Git
-- Commit and push new designs and changes **straight to `main`**. Ask first only if a different branch might be wanted.
+- Always commit and push **new parts straight to `main`**, without asking.
+- Ask about a branch or merge request only when **changing a stable design**.
 - Commit messages: short summary line, then what changed and why.
 
 ## Layout
