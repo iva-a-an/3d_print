@@ -1,32 +1,29 @@
-// Fingertip-size garden mister: one nozzle body on a 5.1 mm hose barb, two screw-on caps (drip/gentle spray,
-// and mist), and three snap-in mounts (soil spike, pole mount, pot-rim clamp). No bought hardware, apart from cable ties for the pole mount.
+// Fingertip-size garden mister: one nozzle body on a 5.1 mm hose barb, three fixed screw-on caps (gentle
+// spray, finest spray, drip), and three snap-in mounts (soil spike, pole mount, pot-rim clamp). No bought hardware, apart from cable ties for the pole mount.
 // All parts: ASA, as modelled, no supports. All dimensions in mm.
 //
-//   part = "body", "drip_cap", "mist_cap", "spike", "pole_mount", "rim_clamp", "rim_screw" : one part, ready to print
+//   part = "body", "spray_cap", "fine_cap", "drip_cap", "spike", "pole_mount", "rim_clamp", "rim_screw" : one part, ready to print
 //   part = "all_parts" : viewing only
 // Print one body and one of each cap first, in 0.12 mm layers, and test them before a batch.
 
-part = "all_parts"; // [all_parts, body, drip_cap, mist_cap, spike, pole_mount, rim_clamp, rim_screw]
+part = "all_parts"; // [all_parts, body, spray_cap, fine_cap, drip_cap, spike, pole_mount, rim_clamp, rim_screw]
 
 /* [Nozzle body] */
 shank_d   = 5.1;   // barb shank, as measured. Fits the hose well, so leave it
 barb_d    = 6.3;   // barb mushroom, as measured. Same here
 bore_d    = 2.4;   // water passage
-seat_d    = 2.2;   // seat that the drip cap's pin closes
+seat_d    = 2.2;   // outlet in the flat top
 
-/* [Both caps] */
+/* [All caps] */
 cap_gap   = 0.15;  // gap round the thread, each side (smaller = firmer, 0.10 to 0.20)
 cap_d     = 14;
 
-/* [Drip and gentle-spray cap] */
-port_d    = 1.0;   // spray holes (bigger throws less far)
-pin_slope = 0.1;   // slope of the pin (smaller = finer adjustment)
+/* [Holes, printed small and then drilled by hand] */
+spray_d   = 1.3;   // gentle spray cap: drill to 1.5
+fine_d    = 0.8;   // finest spray cap: drill to 1.0
 
-/* [Mist cap] */
-mist_d     = 0.6;  // mist holes (smaller = finer, and blocks sooner)
-mist_holes = 3;
-groove     = 0.6;  // width of the swirl grooves
-swirl_t    = 0.48; // depth of the swirl grooves
+/* [Drip cap] */
+maze_w    = 1.0;   // width of the maze (wider = more water). Don't drill it
 
 /* [Snap fit, all mounts] */
 grip      = 3.35;  // half the gap between the tine heads (smaller = harder snap, 3.1 to 3.5)
@@ -47,8 +44,6 @@ rim_screw_len = 28;
 /* [Hidden] */
 $fn = 72;
 e = 0.01;
-DRIP_T = 3.0;      // where the caps' threads end
-MIST_T = 1.9;
 thread_steps = 40; // smoothness of the threads
 
 // ---------- helpers ----------
@@ -74,7 +69,7 @@ module rr(x0, y0, x1, y1, r) hull() {
         else translate([min(c[i][0], c[i][0]+c[i][2]*e), min(c[i][1], c[i][1]+c[i][3]*e)]) square(e);
 }
 
-// ---------- nozzle body: prints upside down on its flat outlet face, barb up. Both caps fit it ----------
+// ---------- nozzle body: prints upside down on its flat outlet face, barb up. All three caps fit it ----------
 module body() translate([0, 0, 27]) rotate([180, 0, 0]) {
     rs = shank_d/2; rt = seat_d/2;
     difference() {
@@ -84,51 +79,70 @@ module body() translate([0, 0, 27]) rotate([180, 0, 0]) {
         // two flats that the mount grips, so the body can't spin while the cap turns
         for (m = [0,1]) mirror([m,0,0]) rotate([90,0,0]) translate([0,0,-10]) linear_extrude(20)
             polygon([[3.6,16.6],[3.6,13.2],[4.9,11.9],[7,11.9],[7,16.6]]);
-        // waterway, up to the seat that the drip cap's pin closes
+        // waterway
         rotate_extrude() polygon([[0,-1],[bore_d/2,-1],[bore_d/2,20],[rt,20+bore_d/2-rt],[rt,26.5],[rt+0.5,27],[rt+0.5,28],[0,28]]);
         cut_outer_thread(5.3, 18.9, 26, 1.5, 0.6);
     }
 }
 
-// a drill of diameter d, entering at p towards the inside, along the outward direction v (both in x, z)
-module drill(p, v, d, depth) translate([p[0],0,p[1]]) rotate([0, atan2(v[0], v[1]), 0]) translate([0,0,-depth]) cylinder(d = d, h = depth + 2, $fn = 32);
+// ---------- fixed caps: plate or roof down. Screw each one down tight until it stops ----------
+// Everything the three caps share, for a cap whose roof is at height R: the room for the body, the raised ring
+// that seals on the body's flat top, and one unbroken thread
+module cap_inside(R) {
+    b = 4.7 + cap_gap;
+    difference() {
+        rotate_extrude() polygon([[0,R],[b-0.3,R],[b,R+0.3],[b,R+2.88+b],[b+1.35,R+9.08],[b+1.35,R+10],[0,R+10]]);
+        rotate_extrude() polygon([[2.2,R-0.3],[3.2,R-0.3],[3.2,R],[2.95,R+0.36],[2.45,R+0.36],[2.2,R]]);
+    }
+    translate([0,0,R+0.6]) thread_rod(b, 9.4, 1.5, 0.6, inner = true);
+}
+module grip_outline(n, d, r) difference() { circle(d = cap_d); spin(n) translate([r,0]) circle(d = d, $fn = 32); }
 
-// ---------- drip and gentle-spray cap: roof down. A long tapered pin opens the seat slowly over two turns ----------
-module drip_cap() translate([0,0,0.5]) {
-    b = 4.7 + cap_gap; pr = seat_d/2;
+// A grip standing on four posts over a plate. One hole shoots water at the plate, which throws it out all round
+module plate_cap(R, zt, ztop, hole, n, d, r) {
     difference() {
         union() {
             difference() {
-                translate([0,0,-0.5]) linear_extrude(11.6) difference() { circle(d = cap_d); spin(18) translate([cap_d/2+0.45,0]) circle(d = 1.8, $fn = 32); }
-                rotate_extrude() polygon([[4.7,-0.5],[4.7,-1.5],[9,-1.5],[9,3.8]]);     // shoulder
-                rotate_extrude() polygon([[0,1.3],[4.1,1.3],[b,b-2.8],[b,b+4.9],[b+1.35,11.1],[b+1.35,12],[0,12]]);
+                intersection() {
+                    translate([0,0,zt]) linear_extrude(R + 9.08 - zt) grip_outline(n, d, r);
+                    translate([0,0,zt]) cylinder(r1 = cap_d/2-0.4, r2 = cap_d/2-0.4+20, h = 20);
+                }
+                rotate_extrude() polygon([[0,zt-0.2],[5.2,zt-0.2],[5.2,zt],[1.4,ztop],[0,ztop]]);
             }
-            rotate_extrude() polygon([[0,1],[2.2,1],[2.2,1.3],[pr+pin_slope,2.2],[pr-4*pin_slope,7.2],[0.4,7.5],[0,7.5]]);
+            translate([0,0,0.6]) linear_extrude(zt - 0.3) spin(4) polygon([[3.8,0],[5,1.2],[6.45,1.2],[6.45,-1.2],[5,-1.2]]);
+            rotate_extrude() children();
         }
-        spin(6) drill([6.3,-0.25], [1,-1], port_d, 3.1);
-        rotate(30) spin(6) drill([3.85,-0.8], [0.342,-0.94], port_d, 2.7);
-        translate([0,0,DRIP_T]) thread_rod(b, 12 - DRIP_T, 1.5, 0.6, inner = true);
+        cap_inside(R);
+        translate([0,0,R-1.7]) cylinder(d = hole, h = 2.2, $fn = 32);
     }
 }
+// Orange: the plate is a small umbrella that sends the water out and slightly down
+module spray_cap() plate_cap(8.4, 4.56, 7.2, spray_d, 18, 1.8, 7.45)
+    polygon([[0,0],[6.6,0],[7,0.4],[7,0.96+5.8*tan(15)],[1.2,0.96],[0,0.96]]);
+// Blue: a flat pad with a sharp edge, for the finest drops
+module fine_cap() plate_cap(7.68, 3.84, 6.48, fine_d, 10, 2.6, 7.75)
+    polygon([[0,0],[6.6,0],[7,0.4],[7,1.44],[3.4,1.44],[3.4,2.16],[0,2.16]]);
 
-// ---------- mist cap: roof down. Not adjustable: screw it down tight, so the body's flat top closes the swirl grooves ----------
-module mist_cap() {
-    b = 4.7 + cap_gap;
+// Yellow: a long maze about 1 mm wide slows the water, so there is no small hole to block or to print wrong
+module drip_cap() {
+    R = 7.92;
+    track = [[-0.9,0],[-4.3,0],[-4.3,-1.8],[-0.9,-1.8],[-0.9,-3.6],[3,-3.6],[3,-1.8],[0.9,-1.8],[0.9,0],[4.3,0],[4.3,1.8],[0.9,1.8],
+        [0.9,3.6],[-3,3.6],[-3,1.8],[-0.9,1.8]];
+    module maze() for (i = [0:len(track)-2]) hull() for (p = [track[i], track[i+1]]) translate(p) square(maze_w, center = true);
+    module well(x, y, z0, z1) translate([x-maze_w/2, y-maze_w/2, z0]) cube([maze_w, maze_w, z1-z0]);
     difference() {
         intersection() {
-            linear_extrude(10.4) difference() { circle(d = cap_d); spin(10) translate([cap_d/2+0.75,0]) circle(d = 2.6, $fn = 32); }
-            cylinder(r1 = cap_d/2-0.5, r2 = cap_d/2-0.5+10.4, h = 10.4);
+            linear_extrude(R + 9.08) grip_outline(6, 5, 8.7);
+            cylinder(r1 = cap_d/2-0.5, r2 = cap_d/2-0.5+20, h = 20);
         }
-        rotate_extrude() polygon([[0,1.32],[b-0.3,1.32],[b,1.62],[b,b+4.2],[b+1.35,10.4],[b+1.35,11],[0,11]]);
-        spin(mist_holes) {
-            translate([0,0,1.32-swirl_t]) linear_extrude(swirl_t+0.1) {
-                translate([2.9,0]) circle(r = 0.9, $fn = 40);
-                translate([0.9, 0.9-groove]) square([2, groove]);
-            }
-            translate([2.9,0,-1]) cylinder(d = mist_d, h = 3, $fn = 32);
-            translate([2.9,0,-e]) cylinder(d1 = mist_d+0.8, d2 = mist_d, h = 0.4, $fn = 32);
-        }
-        translate([0,0,MIST_T]) thread_rod(b, 11 - MIST_T, 1.5, 0.6, inner = true);
+        cap_inside(R);
+        translate([0,0,6]) linear_extrude(0.96) maze();
+        translate([0,0,4.2]) linear_extrude(0.96) maze();
+        well(-0.9, 0, 6.52, 8.02);
+        well(-0.9, 1.8, 4.8, 6.2);
+        well(-0.9, 0, 3.0, 4.4);
+        translate([0,0,0.96]) cylinder(d = 6, h = 2.4);
+        translate([-8,-1,2.4]) cube([16,2,0.96]);
     }
 }
 
@@ -201,15 +215,17 @@ module rim_screw() {
 }
 
 if (part == "body") body();
+if (part == "spray_cap") spray_cap();
+if (part == "fine_cap") fine_cap();
 if (part == "drip_cap") drip_cap();
-if (part == "mist_cap") mist_cap();
 if (part == "spike") spike();
 if (part == "pole_mount") pole_mount();
 if (part == "rim_clamp") rim_clamp();
 if (part == "rim_screw") rim_screw();
 if (part == "all_parts") {
     color("#e4dfd0") translate([-40,0,0]) body();
-    color("#cf5f2e") { translate([-40,-25,0]) drip_cap(); translate([-40,-50,0]) rim_screw(); }
-    color("#4f8fb3") translate([-60,-25,0]) mist_cap();
+    color("#cf5f2e") { translate([-40,-25,0]) spray_cap(); translate([-40,-50,0]) rim_screw(); }
+    color("#4f8fb3") translate([-60,-25,0]) fine_cap();
+    color("#e0b040") translate([-60,0,0]) drip_cap();
     color("#46604b") { spike(); translate([35,0,0]) pole_mount(); translate([70,0,0]) rim_clamp(); }
 }

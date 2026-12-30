@@ -1,0 +1,58 @@
+partdown 3
+part "Drip cap" {
+  material "ASA"
+  color "#d9a62e"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLA"), material "Tough resin (outdoor grade)" (density: 1150 kg/m3)
+
+  param cap_d = 14 mm in 13.6..16 mm "Cap diameter"
+  param clearance = 0.15 mm in 0..0.3 mm "Gap round the thread (smaller sits firmer)"
+  param channel = 1 mm in 0.8..1.2 mm "Width of the maze (wider drips faster)"
+  let phase = 26 deg // lines the thread up with the body
+  let bore = 4.7 mm + clearance
+  let seal_h = 0.36 mm
+  let roof_z = 7.92 mm
+
+  // Six scallops tell it apart from the spray caps by touch
+  sketch outside_plan on xy { outline = circle(d: cap_d) - spin(circle(d: 5 mm, center: [cap_d / 2 + 1.7 mm, 0]), count: 6) }
+  cap = extrude(outside_plan, roof_z + 9.08 mm)
+  roof_edge = chamfer(edges(cap.start, cap.sides), 0.5 mm)
+
+  // Room for the body, with a wide mouth that helps the thread start
+  sketch inside_plan on xz {
+    half = polygon([[0, roof_z], [bore - 0.3 mm, roof_z], [bore, roof_z + 0.3 mm], [bore, roof_z + 2.88 mm + bore], [bore + 1.35 mm, roof_z + 9.08 mm], [bore + 1.35 mm, roof_z + 10 mm], [0, roof_z + 10 mm]])
+  }
+  inside = cut(inside_plan, axis: y)
+
+  // A narrow raised ring presses on the body's flat top and seals there
+  // why: two printed faces pressed together all over leak through their texture. A narrow ring is pressed far harder
+  sketch seal_plan on xz { ring = polygon([[2.2 mm, roof_z - 0.3 mm], [3.2 mm, roof_z - 0.3 mm], [3.2 mm, roof_z], [2.95 mm, roof_z + seal_h], [2.45 mm, roof_z + seal_h], [2.2 mm, roof_z]]) }
+  seal_ring = revolve(seal_plan, axis: y)
+
+  // A maze of sharp bends slows the water, on two floors. It is closed all round, inside the cap
+  // why: a hole small enough to drip would block and print unevenly. The maze is slow with a passage of about 1 mm
+  let track = [[-0.9 mm, 0], [-4.3 mm, 0], [-4.3 mm, -1.8 mm], [-0.9 mm, -1.8 mm], [-0.9 mm, -3.6 mm], [3 mm, -3.6 mm], [3 mm, -1.8 mm], [0.9 mm, -1.8 mm], [0.9 mm, 0], [4.3 mm, 0], [4.3 mm, 1.8 mm], [0.9 mm, 1.8 mm], [0.9 mm, 3.6 mm], [-3 mm, 3.6 mm], [-3 mm, 1.8 mm], [-0.9 mm, 1.8 mm]]
+  sketch in_plan on xy(roof_z + 0.1 mm) { well = rect(1 mm, 1 mm, center: [-0.9 mm, 0]) }
+  way_in = cut(in_plan, depth: 1.5 mm)
+  sketch upper_plan on xy(6.96 mm) { track_1 = stroke(track, width: channel) }
+  maze_1 = cut(upper_plan, depth: 0.96 mm)
+  sketch between_plan on xy(6.2 mm) { well = rect(1 mm, 1 mm, center: [-0.9 mm, 1.8 mm]) }
+  way_down = cut(between_plan, depth: 1.4 mm)
+  sketch lower_plan on xy(5.16 mm) { track_2 = stroke(track, width: channel) }
+  maze_2 = cut(lower_plan, depth: 0.96 mm)
+  sketch out_plan on xy(4.4 mm) { well = rect(1 mm, 1 mm, center: [-0.9 mm, 0]) }
+  way_out = cut(out_plan, depth: 1.4 mm)
+
+  // The water ends in a small chamber, hits its roof, and runs out of two low slots
+  // why: straight out, it would squirt up
+  sketch chamber_plan on xy(3.36 mm) { room = circle(d: 6 mm) }
+  chamber = cut(chamber_plan, depth: 2.4 mm)
+  sketch slot_plan on xy(3.36 mm) { slots = rect(16 mm, 2 mm) }
+  drip_slots = cut(slot_plan, depth: 0.96 mm)
+
+  // One unbroken thread. Nothing cuts across it
+  cap_thread = thread(inside.wall(half.edge[2]), pitch: 1.5 mm, depth: 0.6 mm, angle: 90 deg, from: cap.end)
+
+  frame roof = place(origin: [0, 0, roof_z + seal_h], z: [0, 0, 1], x: [cos(phase), sin(phase), 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}
