@@ -1,0 +1,49 @@
+partdown 3
+part "Mist cap" {
+  material "ASA"
+  color "#4f8fb3"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLA"), material "Tough resin (outdoor grade)" (density: 1150 kg/m3)
+
+  param cap_d = 14 mm in 13.4..16 mm "Cap diameter"
+  param clearance = 0.15 mm in 0..0.3 mm "Gap round the thread (smaller sits firmer)"
+  param hole_d = 0.6 mm in 0.4..0.9 mm "Mist holes (smaller is finer, and blocks sooner)"
+  param groove = 0.6 mm in 0.5..0.8 mm "Width of the swirl grooves"
+  param swirl_t = 0.48 mm in 0.36..0.72 mm "Depth of the swirl grooves"
+  param holes: count = 3 in 1..4 "Mist holes"
+  let phase = 300 deg // lines the thread up with the body
+  let bore = 4.7 mm + clearance
+
+  // Drawn roof down, as it prints. Fewer, deeper flutes than the drip cap, so that fingers can tell them apart
+  sketch outside_plan on xy {
+    outline = circle(d: cap_d) - spin(circle(d: 2.6 mm, center: [cap_d / 2 + 0.75 mm, 0]), count: 10)
+  }
+  cap = extrude(outside_plan, 10.4 mm)
+  roof_edge = chamfer(edges(cap.start, cap.sides), 0.5 mm)
+
+  // Room for the body. Its flat top presses on this roof when the cap is done up tight, which closes the grooves
+  sketch inside_plan on xz {
+    half = polygon([[0, 1.32 mm], [bore - 0.3 mm, 1.32 mm], [bore, 1.62 mm], [bore, 4.2 mm + bore], [bore + 1.35 mm, 10.4 mm], [bore + 1.35 mm, 11 mm], [0, 11 mm]])
+  }
+  inside = cut(inside_plan, axis: y)
+
+  // Each groove leads water sideways into a small round pocket, which sets it spinning
+  sketch swirl_plan on xy(1.32 mm) {
+    pockets = spin(circle(r: 0.9 mm, center: [2.9 mm, 0]) + rect(2 mm, groove, center: [1.9 mm, 0.9 mm - groove / 2]), count: holes)
+  }
+  swirl = cut(swirl_plan, depth: swirl_t)
+
+  // The mist leaves through these. They open out towards the bed, so that the first layers can't pinch them shut
+  sketch hole_plan on xy(1.32 mm) { small = spin(circle(d: hole_d, center: [2.9 mm, 0]), count: holes) }
+  mist_holes = cut(hole_plan)
+  frame flare_at = place(origin: [2.9 mm, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  sketch flare_plan on flare_at { wide = circle(d: hole_d + 0.8 mm) }
+  flare = cut(flare_plan, depth: 0.4 mm, draft: 45 deg)
+  flares = spin(flare, count: holes, about: z)
+
+  // One unbroken thread
+  cap_thread = thread(inside.wall(half.edge[2]), pitch: 1.5 mm, depth: 0.6 mm, angle: 90 deg, from: cap.end)
+
+  frame roof = place(origin: [0, 0, 1.32 mm], z: [0, 0, 1], x: [cos(phase), sin(phase), 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}
