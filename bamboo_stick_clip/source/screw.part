@@ -3,7 +3,7 @@ part "Wall screw and washer" {
   material "304 stainless"
   color "#b9bec4"
   bought
-  designation "Stainless pan head screw 5 x 60 mm, 10 mm washer, 6 mm wall plug"
+  designation "Stainless pan head screw 5 x 50 mm, 10 mm washer, 6 mm wall plug"
   sketch washer_plan on xy { outline = circle(d: 10 mm) }
   washer = extrude(washer_plan, 1 mm)
   sketch head_plan on washer.top { outline = circle(d: 9 mm) }
@@ -12,6 +12,6 @@ part "Wall screw and washer" {
   sketch drive_plan on head.top { outline = ngon(6, across: 3.5 mm) }
   drive = cut(drive_plan, depth: 2 mm)
   sketch shank_plan on washer.bottom { outline = circle(d: 5 mm) }
-  shank = extrude(shank_plan, 59 mm)
+  shank = extrude(shank_plan, 49 mm)
   frame seat = place(washer.bottom, at: [0, 0])
 }
