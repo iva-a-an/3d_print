@@ -1,0 +1,31 @@
+partdown 3
+part "Clamp cap" {
+  material "ASA" (density: 1070 kg/m3)
+  color "#3f8a70"
+  made by print(walls: 5, infill: 100)
+  or made by print(walls: 5, infill: 100), material "PETG", warning "PETG softens and ages sooner in full sun."
+  or made by print(process: "SLS"), material "PA12"
+
+  // why: stiff enough that tightening the screws by hand doesn't break it
+  param back_t = 15 mm in 15..18 mm "Thickness behind the V"
+  let vee = 5 mm
+
+  // The V's bottom is at the origin, and the wall is toward +Y
+  sketch cap_plan on xz(-vee) { outline = rect(32 mm, 40 mm, corner: 5 mm) }
+  body = extrude(cap_plan, vee + back_t)
+  front_edge = fillet(edges(body.end, body.sides), 2.5 mm)
+  back_edge = chamfer(edges(body.start, body.sides), 0.6 mm)
+  sketch vee_plan on yz { vee = polygon([[0, 0], [vee + 1 mm, vee + 1 mm], [vee + 1 mm, -vee - 1 mm]]) }
+  vee_cut = cut(vee_plan)
+  // Screw heads and washers sit sunk
+  bolts = hole(body.end, at: [[0, 11 mm], [0, -11 mm]], d: 5.4 mm, counterbore_d: 10.6 mm, counterbore_depth: back_t - 10 mm)
+
+  // Guides the screws in, and spares the holes a sharp edge
+  hole_edges = chamfer(edges(bolts.wall, body.start), 0.6 mm)
+
+  // why: on its side, the layers run from screw to screw, so that bending can't part them
+  frame print_bed = place(body.right, at: [-2 mm, 0])
+  frame vee_seat = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame top_bolt = place(origin: [0, -10 mm, 11 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame low_bolt = place(origin: [0, -10 mm, -11 mm], z: [0, -1, 0], x: [1, 0, 0])
+}

@@ -1,0 +1,71 @@
+partdown 3
+part "Bracket" {
+  // why: outdoors in the sun, so ASA
+  material "ASA" (density: 1070 kg/m3)
+  color "#2f6b57"
+  // why: the only overhangs are thin slot roofs that bridge, and supports in there would block the nuts
+  made by print(walls: 5, infill: 100, supports: false)
+  or made by print(walls: 5, infill: 100), material "PETG", warning "PETG softens and ages sooner in full sun."
+  or made by print(process: "SLS"), material "PA12"
+
+  // why: the user chose about 20 mm from the wall. Any less, and the nut slots cut into the plate
+  param gap = 23 mm in 23..40 mm "Wall to back of a 12 mm stick"
+  param plate_w = 76 mm in 72..90 mm "Plate width"
+  // why: the user screws into mortar, so the plate reaches over the brick above and below the joint
+  param plate_h = 56 mm in 45..76 mm "Plate height"
+  param plate_t = 8 mm in 7..12 mm "Plate thickness"
+  param screw_gap = 54 mm in 52..64 mm "Distance between the wall screws"
+  param screw_d = 5.5 mm in 4.5..6.5 mm "Wall screw holes"
+
+  let wide = 32 mm
+  let vee = 5 mm
+  // The bottom of the V, measured from the wall
+  let seat = gap + 6 mm - 6 mm / sin(45 deg)
+  let front = seat + vee
+  let clamp_z = 11 mm
+
+  // Lies flat on the bricks
+  // why: the lower corners slope at 45 degrees, since it prints standing on its bottom edge
+  let w2 = plate_w / 2
+  let h2 = plate_h / 2
+  sketch plate_plan on xz { outline = polygon([[-w2 + 10 mm, -h2], [w2 - 10 mm, -h2], [w2, -h2 + 10 mm], [w2, h2], [-w2, h2], [-w2, -h2 + 10 mm]], corner: [0 mm, 0 mm, 6 mm, 14 mm, 14 mm, 6 mm]) }
+  plate = extrude(plate_plan, plate_t)
+  plate_edge = chamfer(edges(plate.front, plate.sides), 1.5 mm)
+
+  // The block that carries the stick. It runs down to the plate's bottom edge, as a brace and a foot to print on
+  let top = 20 mm
+  sketch block_plan on xz { outline = polygon([[-wide / 2, -h2], [wide / 2, -h2], [wide / 2, top], [-wide / 2, top]], corner: [0 mm, 0 mm, 5 mm, 5 mm]) }
+  block = extrude(block_plan, front)
+  block_edge = chamfer(edges(block.end, block.sides), 1 mm)
+  // why: soft corner, since the layers would start to part here
+  root = fillet(edges(block.sides, plate.front, concave), 4 mm)
+
+  // why: the V faces outward, so rain runs out, and its slopes print without supports
+  sketch vee_plan on yz { vee = polygon([[-seat, 0], [-front - 1 mm, vee + 1 mm], [-front - 1 mm, -vee - 1 mm]]) }
+  vee_cut = cut(vee_plan)
+
+  // why: both screws at the height of the stick, in one level mortar joint, so wind pulls them straight
+  wall_screws = hole(plate.front, at: [[-screw_gap / 2, 0], [screw_gap / 2, 0]], d: screw_d)
+
+  // Clamp screws. They run right through, so that a thin stick leaves room for the screw's end
+  sketch bolt_plan on xz(front) { holes = circle(d: 5.4 mm, center: [0, clamp_z]) + circle(d: 5.4 mm, center: [0, -clamp_z]) }
+  bolt_holes = cut(bolt_plan, depth: front)
+  // why: the nuts slide in from the side, so they can't drop out downward
+  // why: 11.5 mm of plastic in front of each nut, since tightening bends it
+  let nut_front = front - 11.5 mm
+  // Room for a washer in front of each nut, which spreads its pull over the layers
+  sketch nut_plan on yz(22 mm) {
+    nut_slots = repeat(rect(6 mm, 8.4 mm, center: [-nut_front + 3 mm, 0], corner: 0.6 mm), at: [[0, clamp_z], [0, -clamp_z]])
+    washer_slots = repeat(rect(1.6 mm, 11.2 mm, center: [-nut_front + 0.8 mm, 0], corner: 0.79 mm), at: [[0, clamp_z], [0, -clamp_z]])
+  }
+  nut_slots = cut(nut_plan, depth: 27.3 mm)
+
+  // why: standing on its bottom edge, the layers run out from the wall, so that wind can't peel them apart
+  frame print_bed = place(plate.bottom, at: [0, 10 mm])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame vee_seat = place(origin: [0, -seat, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame left_screw = place(origin: [-screw_gap / 2, -plate_t, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame right_screw = place(origin: [screw_gap / 2, -plate_t, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame top_nut = place(origin: [0, -nut_front + 0.1 mm, clamp_z], z: [0, -1, 0], x: [1, 0, 0])
+  frame low_nut = place(origin: [0, -nut_front + 0.1 mm, -clamp_z], z: [0, -1, 0], x: [1, 0, 0])
+}

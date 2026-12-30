@@ -1,0 +1,12 @@
+partdown 3
+part "Clamp nut and washer" {
+  material "304 stainless"
+  color "#c3c8cd"
+  bought
+  designation "Stainless hex nut M5, with M5 washer"
+  sketch nut_plan on xy { outline = ngon(6, across: 8 mm) - circle(d: 4.2 mm) }
+  body = extrude(nut_plan, 4.7 mm)
+  sketch washer_plan on body.top { outline = circle(d: 10 mm) - circle(d: 5.3 mm) }
+  washer = extrude(washer_plan, 1 mm)
+  frame seat = place(washer.end, at: [0, 0])
+}
