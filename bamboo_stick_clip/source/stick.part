@@ -1,0 +1,17 @@
+partdown 3
+part "Bamboo stick" {
+  material "Bamboo" (density: 700 kg/m3)
+  color "#c9a766"
+  bought
+  designation "Bamboo stick, 8 to 12 mm"
+  param d = 10 mm in 8..12 mm "Stick diameter"
+  param length = 900 mm in 300..2000 mm "Length shown"
+  sketch cane_plan on yz { outline = circle(d: d) }
+  cane = extrude(cane_plan, length, both: true)
+  // rough: real nodes are uneven and sit anywhere
+  sketch node_plan on yz(-2 mm) { outline = circle(d: d + 1 mm) }
+  node = extrude(node_plan, 3 mm)
+  nodes_right = repeat(node, count: 2, by: [200 mm, 0, 0])
+  nodes_left = repeat(node, count: 2, by: [-200 mm, 0, 0])
+  frame middle = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

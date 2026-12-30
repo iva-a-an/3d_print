@@ -2,6 +2,8 @@
 
 Holds a bamboo stick of 8 to 12 mm level and parallel to a brick wall, for climbing plants, a hose or irrigation line, or light shade cloth. Use at least two per stick. Each one is a bracket and a clamp cap: matching V grooves grip the stick and two M5 screws close them. Undo the screws to swap the stick.
 
+For a version without clamp screws, see `../bamboo_stick_clip/`.
+
 **Status:** designed and checked by computer estimate only. Not printed yet, and the presets have not been test-sliced. One strength check **failed**, see [Checks](#checks-estimates-not-tests-of-a-printed-part).
 
 ## Files
@@ -12,7 +14,7 @@ Holds a bamboo stick of 8 to 12 mm level and parallel to a brick wall, for climb
 | `bamboo_stick_holder_pair.3mf` | Two of each, laid out on the plate, with walls, infill and supports set |
 | `bamboo_stick_horizontal_holder.scad` | Editable OpenSCAD model. Set `part` at the top to `bracket`, `cap` or `assembly`, F6 to render, F7 to export |
 | `orca_profiles/` | OrcaSlicer filament and process presets for the Elegoo Centauri Carbon (ASA) |
-| `source/` | The same model in Partdown, used by the [online 3D design](https://claude.ai/artifact/PGV5R42siPHPRuReb8ntn7) (private) |
+| `source/` | The same model in Partdown, used by the [online 3D design](https://claude.ai/artifact/PGV5R42siPHPRuReb8ntn7) (private; it now shows the clip, and this one is in its version history) |
 | `preview.png` | The assembly, drawn by OpenSCAD |
 
 The STLs are in mm and already the right way up for printing, with no supports. They come from the online design, which is the version that was strength checked. The OpenSCAD model matches it to within 0.1 % by volume.

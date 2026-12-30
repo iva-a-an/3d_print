@@ -1,0 +1,82 @@
+partdown 3
+part "Push-in clip" {
+  // why: outdoors in the sun, so ASA
+  material "ASA" (density: 1070 kg/m3)
+  color "#2f6b57"
+  made by print(walls: 5, infill: 100)
+  or made by print(walls: 5, infill: 100), material "PETG", warning "PETG softens and ages sooner in full sun."
+  or made by print(process: "SLS"), material "PA12"
+
+  param gap = 22 mm in 22..40 mm "Wall to back of a 12 mm stick"
+  param wide = 27 mm in 25..36 mm "Clip width"
+  param plate_t = 7 mm in 7..10 mm "Plate thickness"
+  // why: leaves the spring room to swing back, or a 12 mm stick is too hard to take out
+  let back_t = 4 mm
+  param pad_t = 12 mm in 10..14 mm "Thickness under the upper screw"
+  param leaf_root = 2.8 mm in 2.4..3.2 mm "Spring thickness at its foot"
+  param leaf_tip = 1.8 mm in 1.6..2.2 mm "Spring thickness at its top"
+  param overhang = 5.2 mm in 4.5..5.5 mm "How far the lip reaches over the stick"
+  param screw_d = 5.5 mm in 4.5..6.5 mm "Wall screw holes"
+
+  // The stick sits in the corner between the floor, at z = 0, and the front wall
+  let front = -gap - 12 mm
+  let out = front - 10 mm
+  let roof = 13 mm
+  let lip = front + overhang
+  // The spring: foot, nose that touches the stick, and top, along its front face
+  let foot_z = -36 mm
+  let foot = front + 10.7 mm
+  let nose = front + 6.8 mm
+  let nose_z = 7.5 mm
+  let crest = front + 12.7 mm
+  let crest_z = 16.5 mm
+  let floor_end = front + 6.4 mm
+  let low = -58 mm
+  let high = 40 mm
+
+  // The whole side view: plate, rigid hook with its lip, and the spring that stands in the slot behind the stick
+  // why: the user asked for one piece that the stick is pushed into from the top, with no clamp screws
+  // why: only the spring bends. The hook and lip stay stiff, so wind pulls on solid plastic
+  sketch side_view on yz {
+    outline = polygon([
+      [0, low], [0, high], [-pad_t, high], [-pad_t, 24 mm], [-back_t, 19 mm], [-back_t, -4 mm], [-plate_t, -10 mm], [-plate_t, foot_z],
+      [foot + leaf_root, foot_z], [nose + leaf_tip, nose_z], [crest + leaf_tip + 0.5 mm, crest_z], [crest, crest_z], [nose, nose_z], [foot, foot_z],
+      [floor_end, foot_z], [floor_end, 0], [front, 0], [front, roof], [lip, roof], [lip, roof + 2 mm], [lip - 7 mm, roof + 9 mm], [out, roof + 9 mm],
+      [out, low + 13 mm], [out + 13 mm, low]
+    ], corner: [
+      1 mm, 1 mm, 3 mm, 2 mm, 3 mm, 4 mm, 4 mm, 3 mm,
+      3 mm, 4 mm, 0.8 mm, 0.5 mm, 5 mm, 1.6 mm,
+      1.6 mm, 0.5 mm, 3 mm, 3 mm, 0.6 mm, 0.8 mm, 3 mm, 3 mm,
+      5 mm, 5 mm
+    ])
+  }
+  // why: it prints lying on its side, so the spring and hook bend along the layers, not across them
+  body = extrude(side_view, wide, both: true)
+
+  // why: a web on one side ties the hook straight to the wall plate, under and behind the stick. Without it, wind pried on the lower screw and split the layers.
+  // why: only on one side, so that the spring prints on the bed and the web bridges over it, without supports
+  let web = 14 mm
+  let bay = wide / 2 - web
+  sketch bay_plan on yz(wide / 2) { bay = polygon([[floor_end, foot_z + 1.6 mm], [floor_end, high], [-pad_t, high], [-pad_t, 24 mm], [-back_t, 19 mm], [-back_t, -4 mm], [-plate_t, -10 mm], [-plate_t, foot_z + 1.6 mm]]) }
+  spring_gap = cut(bay_plan, depth: web + 1.4 mm)
+  sketch web_plan on yz(bay) { outline = polygon([[floor_end - 2 mm, foot_z - 1 mm], [floor_end - 2 mm, 0], [-15 mm, 0], [-pad_t - 1 mm, 12 mm], [-pad_t, 24 mm], [-3 mm, 24 mm], [-3 mm, foot_z - 1 mm]], corner: [0 mm, 0 mm, 3 mm, 3 mm, 0 mm, 0 mm, 0 mm]) }
+  brace = extrude(web_plan, web)
+
+  // Wall screws, one above the other
+  // why: an upright mortar joint takes both, and the clip can then lie flat on its side to print
+  sketch screw_plan on xz { holes = circle(d: screw_d, center: [0, 30 mm]) + circle(d: screw_d, center: [0, -47 mm]) }
+  wall_screws = cut(screw_plan)
+  // The lower screw and its driver go in through the foot of the hook
+  // why: its head sits 21 mm out from the wall, so it squeezes thick plastic that doesn't bend and split
+  param seat = 21 mm in 18..22 mm "Plastic under the lower screw's head"
+  sketch tunnel_plan on xz(-out) { tunnel = circle(d: 12 mm, center: [0, -47 mm]) }
+  tunnel = cut(tunnel_plan, depth: -out - seat)
+
+  // Takes the sharp corners off where hands and sticks touch
+  hand_edges = chamfer(edges(body.start + body.end, body.side(outline.edge[20]) + body.side(outline.edge[21]) + body.side(outline.edge[22]) + body.side(outline.edge[1])), 1 mm, run_on: false)
+
+  frame print_bed = place(body.start, at: [-30 mm, 30 mm])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame upper = place(origin: [0, -pad_t, 30 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame lower = place(origin: [0, -seat, -47 mm], z: [0, -1, 0], x: [1, 0, 0])
+}
