@@ -1,16 +1,16 @@
 # Fingertip garden mister
 
-A tiny spray nozzle for running many on one line, up to about 12 at a time. It is 14 mm across and about 35 mm tall. Each one sits on the end of its own short small hose (about 6 mm), teed off the 19 mm garden hose. One body takes any of three fixed caps. There is no twist adjustment: choose the spray by choosing the cap, and screw it down tight.
+A tiny spray nozzle for running many on one line, up to about 12 at a time. It is 17 mm across at the umbrella and about 35 mm tall. Each one sits on the end of its own short small hose (about 6 mm), teed off the 19 mm garden hose. One body takes any of three fixed caps. There is no twist adjustment: choose the spray by choosing the cap, and screw it down tight.
 
 | Cap | Spray | How it works |
 |---|---|---|
-| Orange, `spray_cap` (18 fine flutes) | gentle, about 20 to 27 cm all round | one 1.5 mm hole shoots water at a small umbrella |
-| Blue, `fine_cap` (10 deeper flutes) | the finest drops this printer can make, but not mist | one 1.0 mm hole hits a flat pad with a sharp edge |
+| Orange, `spray_cap` (18 fine flutes) | gentle, 5 to 11 cm all round, by cap | one 1.5 mm hole shoots water at an umbrella that points down |
+| Blue, `fine_cap` (10 deeper flutes) | finer drops and less than half the water, same reach. Not mist | the same umbrella with one 1.0 mm hole |
 | Yellow, `drip_cap` (6 wide flutes) | slow trickle beside the nozzle | a maze about 1 mm wide slows the water |
 
 The nozzle snaps into a soil spike, a pole mount or a pot-rim clamp.
 
-**Status:** version 4 caps (2026-12-30), not printed yet. The body, barb and mounts are the same as version 3, so parts already printed still fit. The version 3 caps were printed and tested: the spray differed between prints, the adjustment jumped or drifted, and the mist cap sprayed from only some holes.
+**Status:** version 5 orange and blue caps (2026-12-30), not printed yet. The version 4 caps were printed and shot too far for a pot, so these point the water 35 to 60 degrees down. The yellow cap, body, barb and mounts are unchanged, so parts already printed still fit.
 
 ![Preview](preview.png)
 
@@ -18,8 +18,7 @@ The nozzle snaps into a soil spike, a pole mount or a pot-rim clamp.
 | File | What it is |
 |---|---|
 | `garden_mister_body.stl` | Nozzle body with the hose barb, for all three caps |
-| `garden_mister_spray_cap_gap_0.10mm.stl`, `..._0.15mm.stl`, `..._0.20mm.stl` | Gentle spray cap in three fits |
-| `garden_mister_fine_cap_gap_0.10mm.stl`, `..._0.15mm.stl`, `..._0.20mm.stl` | Finest spray cap in three fits |
+| `pot_caps/` | Orange (`spray`) and blue (`fine`) caps, for a reach of about 5, 8 or 11 cm. One folder for each thread gap: 0.10, 0.15 and 0.20 mm |
 | `garden_mister_drip_cap_gap_0.10mm.stl`, `..._0.15mm.stl`, `..._0.20mm.stl` | Drip cap in three fits |
 | `garden_mister_spike.stl` | Mount for soil |
 | `garden_mister_pole_mount.stl` | Mount for poles of about 8 to 50 mm |
@@ -57,23 +56,28 @@ Nozzle 270 / 265 °C (Filament → Filament → Print temperature → Nozzle) an
 - Keep the door and lid closed, and let the plate cool with the door shut. More on ASA: `../hydroponic/orca_profiles/asa_print_settings.md`
 
 ## Test in this order
-Use the gap that fitted best last time, or 0.15. Print **two copies of the same cap**, since matching results are the aim.
+Use the gap that fitted best last time, or 0.15. Print the **orange cap in all three reaches** (5, 8 and 11 cm) and mark each one, as they look alike.
 
-1. **Drill the hole by hand**, from the open end: 1.5 mm for the orange cap, 1.0 mm for the blue cap. The holes print small on purpose, so the drill bit makes them all the same size. Turn the bit with your fingers and stop as soon as it is through, before it marks the plate. **Don't drill the yellow cap.**
+1. **Drill the hole by hand**, from the open end: 1.5 mm for the orange caps, 1.0 mm for the blue ones. The holes print small on purpose, so the drill bit makes them all the same size. Turn the bit with your fingers and stop as soon as it is through, before it marks the umbrella. **Don't drill the yellow cap.**
 2. **Smooth the seal.** Rub the body's flat top on fine sandpaper laid on a table until the bed texture is gone, then rinse it.
 3. **Flush** the hose before any cap goes on.
-4. Screw the cap down tight by hand. It should go on straight and stop firmly.
-5. Open the tap slowly with your face clear. Try both copies at the same tap setting, and compare them.
+4. Put the spike in the middle of the pot, pushed in to its shoulders. Screw a cap down tight by hand.
+5. Open the tap slowly with your face clear. Measure how far the water lands, then try the next cap at the same tap setting.
+6. Print the rest, and the blue caps, in the reach that suits the pot.
 
-Expected, by hand formula, with the spike pushed in to its shoulders:
+Expected reach, by hand formula. Pressure from 0.2 to 3 bar changes it by only about 1 cm on the spike or the rim clamp:
 
-| Cap | Water at 0.2 / 1 bar | Reach at 0.2 / 1 bar | Hole 0.15 mm off | Drilled hole |
-|---|---|---|---|---|
-| Orange | 26 / 58 L/h | 20 to 24 / 26 to 27 cm | water about 20 % off, reach about the same | about 7 % off |
-| Blue | 12 / 26 L/h | 30 to 40 / 50 to 70 cm | about 30 % off | about 10 % off |
-| Yellow | 3 / 7 L/h | beside the nozzle | about 25 % off | not drilled |
+| Cap | Slope | Spike, pushed to its shoulders | Nozzle 20 cm above the soil |
+|---|---|---|---|
+| 5 cm | 60 degrees | 5 cm | 11 to 12 cm |
+| 8 cm | 45 degrees | 7 to 8 cm | 18 to 21 cm |
+| 11 cm | 35 degrees | 10 to 11 cm | 24 to 29 cm |
 
-The orange cap's reach depends mostly on the slope of its umbrella, not on the pressure. A nozzle mounted higher throws further: about 40 to 65 cm from 20 cm up a pole. The blue cap needs the tap opened further to spray finely.
+Stray splashes can go further: up to about 8, 14 and 20 cm on the spike. So if nothing may land beyond 15 cm, choose the 5 or 8 cm cap. These are estimates, and the estimate for version 4 was too low.
+
+**For a spray cap, use the spike in the middle of the pot.** The rim clamp holds the nozzle only 17 mm from the pot's wall, so a third or more of the spray would land outside. The clamp suits the yellow drip cap.
+
+Water use at 0.2 / 1 bar: orange 26 / 58 L/h, blue 12 / 26 L/h, yellow 3 / 7 L/h.
 
 ## Fitting
 1. Cut the small hose square, warm the end in hot tap water, and push it over the barb up to the flange. Tug it to check that it holds.
@@ -87,6 +91,7 @@ No cap shuts the water off, so use the tap. Take a cap off only with the water o
 |---|---|
 | Cap too loose / too tight | use the next gap, or `cap_gap` down / up in the .scad |
 | Water dribbles out under the cap | tighten it, then sand the body's flat top again |
+| Lands too far / too near | a cap with a shorter / longer reach, or `droop` up / down (35 to 60). A lower nozzle also shortens it |
 | Too much / too little water, orange or blue | `spray_d` or `fine_d` down / up, with a drill bit to match |
 | Drip too slow or blocked | `maze_w` up, 0.1 at a time. Stray plastic threads in the maze can't be cleaned out, so print another |
 | Nozzle too hard to snap in / too loose | `grip` up / down, 0.1 at a time |
@@ -100,8 +105,8 @@ For a typical ASA print. A print with badly bonded layers would fail most of the
 | 30 N knock on the nozzle, from the side | 1.38 | 1.2 | Estimated pass |
 | 120 N push into firm soil | 1.66 | 1.5 | Estimated pass |
 | 20 N sideways tug on the barb tip (version 2, same barb) | 1.58 | 1.5 | Narrow estimated pass |
-| Orange cap done up too tight, 105 N | 3.2 | 1.5 | Estimated pass |
-| Orange umbrella knocked, 30 N | 1.52 | 1.5 | Narrow estimated pass |
+| Orange cap done up too tight, 105 N | 2.59 | 1.5 | Estimated pass |
+| Orange umbrella knocked at its edge, 30 N | 2.53 | 1.5 | Estimated pass (weakest reach) |
 | 100 N clamping a pot rim | 1.82 | 1.5 | Estimated pass |
 
 The blue and yellow caps were not strength tested. Not included: sun damage, creep, repeated snapping and long-term water pressure. How fine the drops are and how far they fly are untested, and it won't make a true fog. Have someone qualified check the design before relying on it.
@@ -109,6 +114,7 @@ The blue and yellow caps were not strength tested. Not included: sun damage, cre
 ## What earlier versions taught
 - **Version 2:** friction pads and cuts in the thread broke it up and tipped the cap. The short cone was fully open after about a third of a turn, so there were only two modes.
 - **Version 3:** a printed thread and pin can't be repeated closely enough for fine adjustment. The mist cap's swirl grooves were probably leaking past two printed faces that don't sit perfectly flat, so some of its 0.6 mm holes starved.
-- **Version 4:** nothing to adjust, one large hole per cap that is finished with a drill bit, and a narrow raised ring as the seal. Every cap was screwed onto the body in a virtual test, from first contact to tight, with no clashes.
+- **Version 4:** nothing to adjust, one large hole per cap that is finished with a drill bit, and a narrow raised ring as the seal. It shot too far for a pot, because orange pointed only 15 degrees down and blue threw flat.
+- **Version 5:** a deeper umbrella that points down steeply, so its slope sets the reach. Every cap was screwed onto the body in a virtual test, from first contact to tight, with no real clash.
 
 Real mist needs smaller, cleaner holes than a 0.4 mm nozzle can print. For that, a bought mist nozzle is the realistic choice.

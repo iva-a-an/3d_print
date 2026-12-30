@@ -8,29 +8,44 @@ part "Finest spray cap" {
   param cap_d = 14 mm in 13.6..16 mm "Cap diameter"
   param clearance = 0.15 mm in 0..0.3 mm "Gap round the thread (smaller sits firmer)"
   param hole_d = 1 mm in 0.8..1.5 mm "Hole, after drilling (smaller is finer)"
-  param pad_d = 6.8 mm in 4..8 mm "Pad that the jet hits"
+  param droop = 45 deg in 35..60 deg "Slope of the spray (steeper lands nearer)"
   let phase = 26 deg // lines the thread up with the body
   let bore = 4.7 mm + clearance
   let seal_h = 0.36 mm
-  let roof_z = 7.68 mm
 
-  // The plate. The jet hits the flat pad and flies off its sharp edge as a thin sheet, which breaks into drops
-  // why: one larger hole and a pad copes better with a printer's errors than several tiny holes
-  sketch plate_plan on xz { half = polygon([[0, 0], [6.6 mm, 0], [7 mm, 0.4 mm], [7 mm, 1.44 mm], [pad_d / 2, 1.44 mm], [pad_d / 2, 2.16 mm], [0, 2.16 mm]]) }
-  plate = revolve(plate_plan, axis: y)
+  // The inside of the umbrella: a small flat, a round bend, then a straight edge at the slope of the spray
+  let edge_r = 8.5 mm
+  let bend = 6 mm
+  let bend_x = 2.6 mm - bend * sin(10 deg)
+  let bend_z = 1.207 mm + bend * cos(10 deg)
+  let turn_r = bend_x + bend * sin(droop)
+  let turn_z = bend_z - bend * cos(droop)
+  let edge_z = turn_z + (edge_r - turn_r) * tan(droop)
+  let neck_z = edge_z - 1.3 mm * tan(droop)
+  let roof_z = neck_z + 3.4 mm
 
-  // The part that screws on, with flutes for wet fingers
-  sketch grip_plan on xy(3.84 mm) { outline = circle(d: cap_d) - spin(circle(d: 2.6 mm, center: [cap_d / 2 + 0.75 mm, 0]), count: 10) }
-  cap = extrude(grip_plan, roof_z + 9.08 mm - 3.84 mm)
-  grip_edge = chamfer(edges(cap.start, cap.sides), 0.4 mm)
+  // The part that screws on, with fewer, deeper flutes than the orange one
+  sketch grip_plan on xy(neck_z) { outline = circle(d: cap_d) - spin(circle(d: 2.6 mm, center: [cap_d / 2 + 0.75 mm, 0]), count: 10) }
+  cap = extrude(grip_plan, roof_z + 9.08 mm - neck_z)
+
+  // A slimmer neck under the umbrella, so that the water has a way down past it
+  sketch neck_plan on xz { off = polygon([[6 mm, neck_z - 1 mm], [12 mm, neck_z - 1 mm], [12 mm, edge_z + 6.8 mm], [6 mm, edge_z + 0.8 mm]]) }
+  neck = cut(neck_plan, axis: y)
 
   // A sloped ceiling round the jet, so that it prints without support
-  sketch dome_plan on xz { half = polygon([[0, 3.64 mm], [5.2 mm, 3.64 mm], [5.2 mm, 3.84 mm], [1.4 mm, 6.48 mm], [0, 6.48 mm]]) }
+  sketch dome_plan on xz { half = polygon([[0, neck_z - 0.2 mm], [4.5 mm, neck_z - 0.2 mm], [4.5 mm, neck_z], [1.4 mm, neck_z + 2.2 mm], [0, neck_z + 2.2 mm]]) }
   dome = cut(dome_plan, axis: y)
 
-  // Four posts carry the plate. Their inner edges are sharp, so that they part the water
-  sketch post_plan on xy(0.6 mm) { posts = spin(polygon([[3.8 mm, 0], [5 mm, 1.2 mm], [6.45 mm, 1.2 mm], [6.45 mm, -1.2 mm], [5 mm, -1.2 mm]]), count: 4) }
-  posts = extrude(post_plan, 3.54 mm)
+  // The umbrella. The jet hits its middle, runs along the inside, and leaves its edge pointing steeply down
+  // why: the user wants the water to land 5 to 15 cm away, for a pot. A flat plate threw this fine spray much further
+  sketch plate_plan on xz {
+    half = path([0, 0], line([edge_r - 0.4 mm, 0]), line([edge_r, 0.4 mm]), line([edge_r, edge_z]), line([turn_r, turn_z]), arc([2.6 mm, 1.207 mm], center: [bend_x, bend_z], way: cw), line([1.2 mm, 0.96 mm]), line([0, 0.96 mm]))
+  }
+  plate = revolve(plate_plan, axis: y)
+
+  // Four posts carry the umbrella. They are sharp at both ends, so that the water parts and closes again
+  sketch post_plan on xy(0.6 mm) { posts = spin(polygon([[3.4 mm, 0], [4.8 mm, 1.2 mm], [6 mm, 1.2 mm], [7.8 mm, 0], [6 mm, -1.2 mm], [4.8 mm, -1.2 mm]]), count: 4) }
+  posts = extrude(post_plan, neck_z - 0.3 mm)
 
   // Room for the body, with a wide mouth that helps the thread start
   sketch inside_plan on xz {

@@ -22,6 +22,9 @@ cap_d     = 14;
 spray_d   = 1.3;   // gentle spray cap: drill to 1.5
 fine_d    = 0.8;   // finest spray cap: drill to 1.0
 
+/* [Reach of the two spray caps] */
+droop     = 45;    // how steeply the umbrella points down: 60 for about 5 cm, 45 for about 8 cm, 35 for about 11 cm
+
 /* [Drip cap] */
 maze_w    = 1.0;   // width of the maze (wider = more water). Don't drill it
 
@@ -98,30 +101,30 @@ module cap_inside(R) {
 }
 module grip_outline(n, d, r) difference() { circle(d = cap_d); spin(n) translate([r,0]) circle(d = d, $fn = 32); }
 
-// A grip standing on four posts over a plate. One hole shoots water at the plate, which throws it out all round
-module plate_cap(R, zt, ztop, hole, n, d, r) {
+// A grip standing on four posts over a deep, curved umbrella. One hole shoots water at the umbrella, whose edge
+// points down by the angle "droop". That slope sets how far the water lands, much more than the pressure does
+module umbrella_cap(hole, n, d, r) {
+    t = droop; er = 8.5; bx = 2.6 - 6*sin(10); bz = 1.207 + 6*cos(10);    // curve of radius 6 about (bx, bz)
+    tr = bx + 6*sin(t); tz = bz - 6*cos(t); ez = tz + (er - tr)*tan(t); nz = ez - 1.3*tan(t); R = nz + 3.4;
     difference() {
         union() {
             difference() {
-                intersection() {
-                    translate([0,0,zt]) linear_extrude(R + 9.08 - zt) grip_outline(n, d, r);
-                    translate([0,0,zt]) cylinder(r1 = cap_d/2-0.4, r2 = cap_d/2-0.4+20, h = 20);
-                }
-                rotate_extrude() polygon([[0,zt-0.2],[5.2,zt-0.2],[5.2,zt],[1.4,ztop],[0,ztop]]);
+                translate([0,0,nz]) linear_extrude(R + 9.08 - nz) grip_outline(n, d, r);
+                rotate_extrude() polygon([[6,nz-1],[12,nz-1],[12,ez+6.8],[6,ez+0.8]]);
+                rotate_extrude() polygon([[0,nz-0.2],[4.5,nz-0.2],[4.5,nz],[1.4,nz+2.2],[0,nz+2.2]]);
             }
-            translate([0,0,0.6]) linear_extrude(zt - 0.3) spin(4) polygon([[3.8,0],[5,1.2],[6.45,1.2],[6.45,-1.2],[5,-1.2]]);
-            rotate_extrude() children();
+            translate([0,0,0.6]) linear_extrude(nz - 0.3) spin(4) polygon([[3.4,0],[4.8,1.2],[6,1.2],[7.8,0],[6,-1.2],[4.8,-1.2]]);
+            rotate_extrude() polygon(concat([[0,0],[8.1,0],[8.5,0.4],[8.5,ez]],
+                [for (i = [0:12]) let(q = t + (10-t)*i/12) [bx + 6*sin(q), bz - 6*cos(q)]], [[1.2,0.96],[0,0.96]]));
         }
         cap_inside(R);
         translate([0,0,R-1.7]) cylinder(d = hole, h = 2.2, $fn = 32);
     }
 }
-// Orange: the plate is a small umbrella that sends the water out and slightly down
-module spray_cap() plate_cap(8.4, 4.56, 7.2, spray_d, 18, 1.8, 7.45)
-    polygon([[0,0],[6.6,0],[7,0.4],[7,0.96+5.8*tan(15)],[1.2,0.96],[0,0.96]]);
-// Blue: a flat pad with a sharp edge, for the finest drops
-module fine_cap() plate_cap(7.68, 3.84, 6.48, fine_d, 10, 2.6, 7.75)
-    polygon([[0,0],[6.6,0],[7,0.4],[7,1.44],[3.4,1.44],[3.4,2.16],[0,2.16]]);
+// Orange: gentle spray
+module spray_cap() umbrella_cap(spray_d, 18, 1.8, 7.45);
+// Blue: the same shape with a smaller hole, for finer drops and less than half the water
+module fine_cap() umbrella_cap(fine_d, 10, 2.6, 7.75);
 
 // Yellow: a long maze about 1 mm wide slows the water, so there is no small hole to block or to print wrong
 module drip_cap() {
