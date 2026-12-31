@@ -5,7 +5,7 @@ part "Bottle seal" {
   made by print(walls: 4, infill: 100)
   or made by mold, material "Silicone rubber" (density: 1150 kg/m3)
 
-  param outer_d = 23.2 mm in 22.4..24.6 mm "Outside"
+  param outer_d = 26.25 mm in 25.5..27.2 mm "Outside"
   param inner_d = 17 mm in 15..19 mm "Hole"
 
   // Flat on the bottle's rim, and sloped on top to match the inside of the spout, so it centers itself

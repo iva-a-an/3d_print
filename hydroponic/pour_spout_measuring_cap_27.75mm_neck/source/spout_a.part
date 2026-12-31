@@ -5,34 +5,36 @@ part "Pour spout A" {
   made by print(walls: 5, infill: 100)
   or made by print(walls: 5, infill: 100), material "ASA"
 
-  param neck_thread_d = 24.7 mm in 24..26 mm "Bottle neck, across the threads"
-  param thread_pitch = 4.2 mm in 3.6..4.6 mm "Bottle thread pitch, crest to crest"
-  param thread_gap = 0.6 mm in 0.3..1.2 mm "Bottle thread looseness"
+  param neck_thread_d = 27.75 mm in 27..28.6 mm "Bottle neck, across the threads"
+  param thread_pitch = 4.2 mm in 3.9..4.6 mm "Bottle thread pitch, crest to crest"
+  param thread_gap = 0.8 mm in 0.3..1.2 mm "Bottle thread looseness"
   param cap_gap = 0.7 mm in 0.4..1.2 mm "Cap thread looseness"
-  param spout_z = 54 mm in 48..54 mm "Spout tip above the bottle's rim"
+  param spout_z = 55.5 mm in 49.5..55.5 mm "Spout tip above the bottle's rim"
   // why: turns the cap so that its thread meets this one when it is shut
   let cap_phase = 254 deg
   let letter = 0
 
   // Heights are from the bottle's rim
-  let thread_depth = 1 mm
+  // why: the thread stands 1.1 mm in, which clears the 24.8 mm neck between the threads by about 0.75 mm all round
+  let thread_depth = 1.1 mm
   let bore_r = (neck_thread_d + thread_gap) / 2 - thread_depth
   let cone_z = 1.2 mm
   let spout_in = 6 mm
   let spout_out = 7.5 mm
   let well_r = 16.6 mm + cap_gap / 2
-  let ledge_z = 13.6 mm
-  let top_z = 26.5 mm
+  let ledge_z = 15.1 mm
+  let top_z = 28 mm
   let grip_r = 21 mm
+  let skirt_r = 17 mm
 
   // A slim skirt round the bottle's neck that opens into a wider cup-shaped collar
-  sketch outside_plan on xz { half = polygon([[0, -13 mm], [15.5 mm, -13 mm], [15.5 mm, 2 mm], [grip_r, 2 mm + grip_r - 15.5 mm], [grip_r, top_z - 0.8 mm], [grip_r - 0.8 mm, top_z], [0, top_z]]) }
+  sketch outside_plan on xz { half = polygon([[0, -13 mm], [skirt_r, -13 mm], [skirt_r, 2 mm], [grip_r, 2 mm + grip_r - skirt_r], [grip_r, top_z - 0.8 mm], [grip_r - 0.8 mm, top_z], [0, top_z]]) }
   collar = revolve(outside_plan, axis: y)
 
   // Says which bottle it belongs to
   sketch letter_plan on xz {
-    is_a = text("A", height: 11 mm, font: bold, at: [0, 11 mm], align: center) & rect(18 mm, 16 mm, center: [60 mm * letter, 16 mm])
-    is_b = text("B", height: 11 mm, font: bold, at: [0, 11 mm], align: center) & rect(18 mm, 16 mm, center: [60 mm - 60 mm * letter, 16 mm])
+    is_a = text("A", height: 11 mm, font: bold, at: [0, 12 mm], align: center) & rect(18 mm, 16 mm, center: [60 mm * letter, 17 mm])
+    is_b = text("B", height: 11 mm, font: bold, at: [0, 12 mm], align: center) & rect(18 mm, 16 mm, center: [60 mm - 60 mm * letter, 17 mm])
   }
   bottle_letter = cut(letter_plan, depth: 0.6 mm, wrap: collar.side(half.edge[3]))
 
@@ -48,14 +50,14 @@ part "Pour spout A" {
   well_lead = chamfer(edges(well.wall, collar.top), 1 mm)
 
   // Drip floor. It slopes in to the spout and down to the back, where the slot is
-  let tip_z = 6.4 mm
+  let tip_z = 7.9 mm
   frame drip_axis = place(origin: [0, 0, tip_z], z: [0, -cos(7 deg), sin(7 deg)], x: [1, 0, 0])
   sketch drip_plan on drip_axis { half = polygon([[0, 0], [13.9 mm, 13.9 mm * tan(20 deg)], [13.9 mm, 11 mm], [0, 11 mm]]) }
   drip_floor = cut(drip_plan, axis: y)
 
   // Spout, flared at the top to a sharp edge that lets go of the last drop
   let flare_z = spout_z - 3.6 mm
-  sketch spout_plan on xz { half = polygon([[0, 5.4 mm], [spout_out, 5.4 mm], [spout_out, flare_z], [spout_out + 2.1 mm, flare_z + 2.1 mm], [spout_out + 2.1 mm, spout_z], [0, spout_z]]) }
+  sketch spout_plan on xz { half = polygon([[0, 6.9 mm], [spout_out, 6.9 mm], [spout_out, flare_z], [spout_out + 2.1 mm, flare_z + 2.1 mm], [spout_out + 2.1 mm, spout_z], [0, spout_z]]) }
   spout = revolve(spout_plan, axis: y)
 
   // Runs smoothly from the bottle into the spout, and prints without supports
@@ -67,12 +69,12 @@ part "Pour spout A" {
   slant = cut(slant_plan, depth: 30 mm, both: true)
 
   // why: the slot lets drips run back into the bottle, and air in while pouring. It is at the back, so it is on top as you pour
-  sketch slot_plan on yz { gap = polygon([[3 mm, 7 mm], [8.2 mm, 8.2 mm], [10 mm, 8.8 mm], [10 mm, spout_z], [3 mm, spout_z]]) }
+  sketch slot_plan on yz { gap = polygon([[3 mm, 8.5 mm], [8.2 mm, 9.7 mm], [10 mm, 10.3 mm], [10 mm, spout_z], [3 mm, spout_z]]) }
   drip_slot = cut(slot_plan, depth: 5 mm, both: true)
 
   // Coarse 45 degree threads that print without supports: the bottle's, then the cap's
   neck_lead = chamfer(edges(bore.wall(half.edge[1]), collar.bottom), 1 mm)
-  neck_thread = thread(bore.wall(half.edge[1]), pitch: thread_pitch, length: 12.5 mm, from: collar.bottom, depth: thread_depth, angle: 90 deg, root: 1.3 mm)
+  neck_thread = thread(bore.wall(half.edge[1]), pitch: thread_pitch, length: 12.5 mm, from: collar.bottom, depth: thread_depth, angle: 90 deg, root: 1.6 mm)
   cap_thread = thread(well.wall, pitch: 4 mm, length: 10 mm, from: collar.top, depth: 1.2 mm, angle: 90 deg, root: 1 mm)
 
   frame rim = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])

@@ -1,16 +1,16 @@
 partdown 3
 assembly "Pour spouts with measuring caps, A and B" {
   // Set these to your bottles and the parts follow
-  param neck_thread_d = 24.7 mm in 24..26 mm "Bottle neck, across the threads"
-  param thread_pitch = 4.2 mm in 3.6..4.6 mm "Bottle thread pitch, crest to crest"
-  param thread_gap = 0.6 mm in 0.3..1.2 mm "Bottle thread looseness"
+  param neck_thread_d = 27.75 mm in 27..28.6 mm "Bottle neck, across the threads"
+  param thread_pitch = 4.2 mm in 3.9..4.6 mm "Bottle thread pitch, crest to crest"
+  param thread_gap = 0.8 mm in 0.3..1.2 mm "Bottle thread looseness"
 
   use spout_a = part("spout_a.part", neck_thread_d: neck_thread_d, thread_pitch: thread_pitch, thread_gap: thread_gap)
   use spout_b = part("spout_b.part", neck_thread_d: neck_thread_d, thread_pitch: thread_pitch, thread_gap: thread_gap)
   use cap_a = part("cup.part", letter: 0)
   use cap_b = part("cup.part", letter: 1)
-  use neck_seal_a = part("neck_seal.part", outer_d: neck_thread_d + thread_gap - 2.1 mm)
-  use neck_seal_b = part("neck_seal.part", outer_d: neck_thread_d + thread_gap - 2.1 mm)
+  use neck_seal_a = part("neck_seal.part", outer_d: neck_thread_d + thread_gap - 2.3 mm)
+  use neck_seal_b = part("neck_seal.part", outer_d: neck_thread_d + thread_gap - 2.3 mm)
   use cap_seal_a = part("cap_seal.part")
   use cap_seal_b = part("cap_seal.part")
   use test_ring = part("test_ring.part", neck_thread_d: neck_thread_d, thread_pitch: thread_pitch, thread_gap: thread_gap)

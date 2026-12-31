@@ -2,7 +2,7 @@
 
 A screw-on pour spout for each 1 L nutrient bottle, green for A and red for B. Each is closed by a clear cap that is also the measuring cup, marked at 5, 10, 15 and 20 ml.
 
-**Status:** not printed yet. The fit, the seals and the no-drip lip are calculated, not tested. Test with plain water first.
+**Status:** the first test ring was too small, because it was sized from the neck between the threads. The ring, spouts and bottle seal are now refitted to 27.75 mm across the threads, and the new ring has not been tried yet. The seals and the no-drip lip are calculated, not tested. Test with plain water first.
 
 ![Preview](preview.png)
 
@@ -42,7 +42,7 @@ What the presets set:
 They set the process only. For temperatures and cooling, choose your own PETG preset, and for the seals `X300 Case - TPU 95A` from the phone case's `orca_profiles/` folder. Dry the filament first. ASA suits the spouts if the bottles live outdoors. Clear any strings from the slot down the back of the spout.
 
 ## Trying the fit
-Try the test ring on both bottles. It should spin on by hand for about two turns.
+Try the test ring on both bottles. The new one is 35 mm wide outside. The old one, which was too small, was 31 mm. It should spin on by hand for about two turns.
 - Too tight: raise `thread_gap` by 0.2 mm in the `.scad`, and export the test ring again.
 - Jams after one turn: change `thread_pitch` by 0.1 mm there.
 - Once it fits, export the spouts and the bottle seal again with the same numbers.
@@ -71,7 +71,8 @@ If the measuring cap is tight in its collar, raise `cap_gap` by 0.2 mm and print
 ## Measurements (mm)
 | What | Value |
 |---|---|
-| Neck across the threads | 24.7 |
+| Neck across the threads | 27.75 |
+| Neck between the threads | 24.80 |
 | Neck height | 16 |
 | Thread height, turns | 12.5, about 2.5 |
 | Gap between threads | about 2 |
