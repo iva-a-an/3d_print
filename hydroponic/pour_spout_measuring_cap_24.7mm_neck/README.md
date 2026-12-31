@@ -24,9 +24,9 @@ Import the presets with File → Import → Import Configs. They have not been t
 
 | Part | Filament | Process preset in `orca_profiles/` |
 |---|---|---|
-| Test ring, spouts | PETG | `Pour Spout - PETG 0.20mm` |
-| Measuring caps | PETG, clear | `Pour Spout measuring cap - PETG 0.20mm` |
-| Seals | TPU | `Pour Spout seals - TPU 0.20mm` |
+| Test ring, spouts | PETG | `Pour_Spout_PETG_0.20mm` |
+| Measuring caps | PETG, clear | `Pour_Spout_measuring_cap_PETG_0.20mm` |
+| Seals | TPU | `Pour_Spout_seals_TPU_0.20mm` |
 
 What the presets set:
 
@@ -39,7 +39,7 @@ What the presets set:
 | Supports | Process → Support → Enable support | Off | Off | Off |
 | Brim | Process → Others → Bed adhesion → Brim type / Brim width | Outer brim only / 5 mm | default | default |
 
-They set the process only. Choose your own PETG or TPU filament preset for temperatures and cooling, and dry the filament first. Clear any strings from the slot down the back of the spout.
+They set the process only. For temperatures and cooling, choose your own PETG preset, and for the seals `X300 Case - TPU 95A` from the phone case's `orca_profiles/` folder. Dry the filament first. ASA suits the spouts if the bottles live outdoors. Clear any strings from the slot down the back of the spout.
 
 ## Trying the fit
 Try the test ring on both bottles. It should spin on by hand for about two turns.

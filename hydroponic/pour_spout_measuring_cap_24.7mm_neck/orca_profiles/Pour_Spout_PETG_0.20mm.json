@@ -1,10 +1,10 @@
 {
     "type": "process",
-    "name": "Pour Spout - PETG 0.20mm",
+    "name": "Pour_Spout_PETG_0.20mm",
     "inherits": "0.20mm Standard @Elegoo CC 0.4 nozzle",
     "from": "User",
     "version": "2.4.0.15",
-    "print_settings_id": "Pour Spout - PETG 0.20mm",
+    "print_settings_id": "Pour_Spout_PETG_0.20mm",
     "layer_height": "0.2",
     "sparse_infill_density": "100%",
     "enable_support": "0",
