@@ -1,0 +1,69 @@
+partdown 3
+part "Measuring chamber" {
+  material "PETG"
+  color "#dfeeea"
+  made by print(walls: 5, infill: 100, in_place: true)
+  or made by print(process: "SLA"), material "Clear resin" (density: 1180 kg/m3), warning "The ring is captive, so resin has to drain from round it"
+
+  param dose = 20 mL in 15..25 mL "Dose"
+  param neck_core_d = 24.8 mm in 24..25.4 mm "Bottle neck, between the threads"
+  param bore_d = 12 mm in 11.8..12.4 mm "Seal bores, both ends"
+  // why: this much travel shuts the bottle about 1.5 mm before the spout opens, so feed can't run straight through
+  param stroke = 15.5 mm in 15..16 mm "Pull distance"
+  param letter: count = 0 in 0..1 "0 for A, 1 for B"
+
+  // The chamber is wider than the neck, so the ring is printed round the waist below it
+  // why: covers the bottle's rim, and is clear of the ring it is printed inside
+  let foot_r = neck_core_d / 2 + 0.25 mm
+  let waist_r = 8.6 mm
+  let flare_z = 22 mm
+  let bore_r = bore_d / 2
+  let inner_r = 15.5 mm
+  let outer_r = 17.3 mm
+  let neck_r = 8 mm
+  let slope = 2.55 mm
+
+  // Inside heights. Both ends slope at 45 degrees so no air or feed stays behind
+  let cone_low = flare_z + bore_r - waist_r + slope
+  let floor_top = cone_low + inner_r - bore_r
+  // why: the room between the two seals, less the pull stem, is the dose. fixed_room is all of it but the straight part
+  // 0.3 mL extra makes up for the film that stays behind
+  let fixed_room = 8880 mm3
+  let clear_area = 716.3 mm2
+  let straight = (dose - fixed_room) / clear_area
+  let ceiling = floor_top + straight
+  let neck_z = ceiling + outer_r - neck_r + 0.75 mm
+  let spout_z = neck_z + 22.5 mm
+
+  // Turned outline: flat foot that seals on the washer, slim waist, clear chamber, straight spout
+  sketch outside_plan on xz { half = polygon([[0, 0], [foot_r - 0.4 mm, 0], [foot_r, 0.4 mm], [foot_r, 2.5 mm], [waist_r, 2.5 mm + foot_r - waist_r], [waist_r, flare_z], [outer_r, flare_z + outer_r - waist_r], [outer_r, ceiling + 0.75 mm], [neck_r, neck_z], [neck_r, spout_z], [0, spout_z]]) }
+  chamber = revolve(outside_plan, axis: y)
+
+  // Softens the chamber's outside corners
+  round_low = fillet(edges(chamber.side(half.edge[5]), chamber.side(half.edge[6])), 5 mm)
+  round_high = fillet(edges(chamber.side(half.edge[6]), chamber.side(half.edge[7])), 5 mm)
+
+  // Hollow with a smooth seal bore at each end, and a flared mouth for the lower plug
+  sketch room_plan on xz { half = polygon([[0, -1 mm], [bore_r + 2 mm, -1 mm], [bore_r, 1 mm], [bore_r, cone_low], [inner_r, floor_top], [inner_r, ceiling], [bore_r, ceiling + inner_r - bore_r], [bore_r, spout_z - 0.6 mm], [bore_r + 1.6 mm, spout_z + 1 mm], [0, spout_z + 1 mm]]) }
+  room = cut(room_plan, axis: y)
+
+  // Two lugs that run in the pull cap's grooves and stop it at each end
+  sketch lug_plan on yz {
+    lug = polygon([[7 mm, spout_z - 4.4 mm], [neck_r, spout_z - 4.4 mm], [neck_r + 1.4 mm, spout_z - 3 mm], [neck_r + 1.4 mm, spout_z - 1.2 mm], [neck_r + 0.8 mm, spout_z - 0.6 mm], [7 mm, spout_z - 0.6 mm]])
+    both_lugs = lug + mirror(lug, across: y)
+  }
+  lugs = extrude(lug_plan, 4 mm, both: true)
+
+  // Says which bottle it belongs to, and the dose
+  let middle = (floor_top + ceiling) / 2
+  sketch marks_plan on xz {
+    is_a = text("A", height: 10 mm, font: bold, at: [0, middle - 5 mm], align: center) & rect(16 mm, 16 mm, center: [60 mm * letter, middle])
+    is_b = text("B", height: 10 mm, font: bold, at: [0, middle - 5 mm], align: center) & rect(16 mm, 16 mm, center: [60 mm - 60 mm * letter, middle])
+  }
+  marks = cut(marks_plan, depth: 0.4 mm, wrap: chamber.side(half.edge[6]))
+
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame spout_top = place(origin: [0, 0, spout_z], z: [0, 0, 1], x: [1, 0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(chamber.bottom, at: [0, 0])
+}

@@ -1,0 +1,31 @@
+partdown 3
+part "Thread test ring" {
+  material "PETG"
+  color "#e3b23c"
+  made by print(walls: 4, infill: 100)
+  or made by print(walls: 4, infill: 100), material "PLA"
+
+  param neck_thread_d = 27.75 mm in 27..28.6 mm "Bottle neck, across the threads"
+  param thread_pitch = 4.2 mm in 3.6..4.6 mm "Thread pitch, crest to crest"
+  param thread_gap = 0.8 mm in 0.3..1.2 mm "Thread looseness"
+
+  // why: stops short of the neck between its threads, and leaves a crest that a 0.4 mm nozzle can print
+  let thread_depth = 1.1 mm
+  let bore_r = (neck_thread_d + thread_gap) / 2 - thread_depth
+
+  // Print this first, and try it on the bottle
+  sketch ring_plan on xy {
+    disc = circle(d: 35 mm)
+    flutes = spin(circle(d: 3 mm, center: [18.2 mm, 0]), count: 20)
+    outline = disc - flutes
+  }
+  ring_body = extrude(ring_plan, 10 mm)
+
+  // The same thread as the real ring
+  neck_bore = hole(ring_body.bottom, at: [0, 0], d: 2 * bore_r)
+  neck_lead = chamfer(edges(neck_bore.wall, ring_body.bottom), 1 mm)
+  neck_thread = thread(neck_bore.wall, pitch: thread_pitch, from: ring_body.bottom, depth: thread_depth, angle: 90 deg, root: 1.6 mm)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(ring_body.bottom, at: [0, 0])
+}

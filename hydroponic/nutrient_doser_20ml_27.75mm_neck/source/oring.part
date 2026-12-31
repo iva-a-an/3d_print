@@ -1,0 +1,14 @@
+partdown 3
+part "O-ring" {
+  material "EPDM" (density: 1150 kg/m3)
+  color "#3a4a55"
+  bought
+  designation "O-ring 8 mm ID x 2 mm thick, EPDM or nitrile"
+
+  // Drawn as squeezed between the groove and the bore, 0.2 mm thinner than new
+  param center_r = 5.1 mm in 5..5.2 mm "Middle radius, fitted"
+  sketch wire_plan on xz { wire = circle(d: 1.8 mm, center: [center_r, 0]) }
+  ring = revolve(wire_plan, axis: y)
+
+  frame middle = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

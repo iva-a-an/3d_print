@@ -1,0 +1,74 @@
+partdown 3
+part "Pull cap A" {
+  material "PETG"
+  color "#1f8a63"
+  made by print(walls: 5, infill: 100, layer: 0.16 mm)
+  or made by print(walls: 5, infill: 100, layer: 0.16 mm), material "ASA"
+
+  param dose = 20 mL in 15..25 mL "Dose"
+  param groove_d = 8.4 mm in 8.2..8.8 mm "O-ring groove floor"
+  param slide_gap = 0.3 mm in 0.2..0.5 mm "Gap round the spout"
+
+  use body = part("body.part", dose: dose)
+
+  let stem_r = 3.5 mm
+  let land_r = body.bore_r - 0.3 mm
+  let in_r = body.neck_r + slide_gap
+  let groove_r = in_r + 1.6 mm
+  let out_r = 11.6 mm
+  let skirt = -22 mm
+  // Heights are from the spout's rim with the cap pushed in
+  let top_seal = -9.5 mm
+  let low_seal = -5 mm - body.spout_z
+  let run_low = -4.6 mm - body.stroke
+
+  // A sleeve that slides on the spout, with a flange to pull on
+  sketch sleeve_plan on xz { half = polygon([[in_r, skirt], [out_r, skirt], [out_r, skirt + 4 mm], [15 mm, skirt + 4 mm], [15 mm, skirt + 5.6 mm], [out_r, skirt + 9 mm], [out_r, 1 mm], [9.4 mm, 5 mm], [7.2 mm, 5 mm], [7.2 mm, 2 mm], [in_r, 0.8 mm]]) }
+  sleeve = revolve(sleeve_plan, axis: y)
+
+  // Rounds the finger flange
+  soft_flange = fillet(edges(sleeve.side(half.edge[3]), sleeve.side(half.edge[4])), 0.7 mm)
+
+  // Three thin spokes carry the stem and leave the outlet open
+  sketch spoke_plan on xy(2 mm) {
+    arm = rect(8.4 mm, 2.4 mm, center: [4.2 mm, 0])
+    outline = spin(arm, count: 3) + circle(r: stem_r)
+  }
+  spokes = extrude(spoke_plan, 3 mm)
+
+  // The stem, with a plug and an O-ring groove for the spout and another for the bottle
+  sketch stem_plan on xz { half = polygon([[0, low_seal - 3.4 mm], [land_r - 1 mm, low_seal - 3.4 mm], [land_r, low_seal - 2.4 mm], [land_r, low_seal - 1.35 mm], [groove_d / 2, low_seal - 1.35 mm], [groove_d / 2, low_seal + 1.35 mm], [land_r, low_seal + 1.35 mm], [land_r, low_seal + 2.95 mm], [stem_r, low_seal + 2.95 mm + land_r - stem_r], [stem_r, top_seal - 2.95 mm - land_r + stem_r], [land_r, top_seal - 2.95 mm], [land_r, top_seal - 1.35 mm], [groove_d / 2, top_seal - 1.35 mm], [groove_d / 2, top_seal + 1.35 mm], [land_r, top_seal + 1.35 mm], [land_r, top_seal + 2.4 mm], [stem_r, top_seal + 2.4 mm + land_r - stem_r], [stem_r, 3 mm], [0, 3 mm]]) }
+  stem = revolve(stem_plan, axis: y)
+
+  // Straight grooves for the lugs. Their closed ends stop the cap, so it can't pull right off
+  sketch run_plan on yz {
+    run = polygon([[in_r - 1 mm, run_low], [in_r, run_low], [groove_r, run_low + 1.6 mm], [groove_r, -0.2 mm], [in_r, 0.6 mm], [in_r - 1 mm, 0.6 mm]])
+    both_runs = run + mirror(run, across: y)
+  }
+  runs = cut(run_plan, depth: 4.8 mm, both: true)
+
+  // A quarter-turn track at the top, to lock the cap in or take it off for washing
+  sketch turn_plan on xz { half = polygon([[in_r - 1 mm, -4.9 mm], [in_r, -4.9 mm], [groove_r, -3.3 mm], [groove_r, -0.2 mm], [in_r, 0.6 mm], [in_r - 1 mm, 0.6 mm]]) }
+  frame turn_start = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  turn_a = cut(turn_plan, axis: y, angle: 90 deg)
+  turn_b = spin(turn_a, count: 2, about: z)
+
+  // Slots open at the skirt let the lugs in
+  sketch entry_plan on xz {
+    entry = rect(3 mm, 24 mm, center: [groove_r - 1.5 mm, -12.4 mm])
+    both_entries = entry + mirror(entry, across: y)
+  }
+  entries = cut(entry_plan, depth: 4.8 mm, both: true)
+
+  // why: a bump each way round, so the cap needs a firm twist before it can come off over a full bottle
+  sketch bump_plan on xy(-3.6 mm) {
+    bump = rect(1.2 mm, 1.4 mm, center: [groove_r - 0.05 mm, 0])
+    bumps = turn(bump, 62 deg) + turn(bump, 242 deg) + turn(bump, -62 deg) + turn(bump, 118 deg)
+  }
+  bumps = extrude(bump_plan, 3.2 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame ring_low = place(origin: [0, 0, low_seal], z: [0, 0, 1], x: [1, 0, 0])
+  frame ring_top = place(origin: [0, 0, top_seal], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 5 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

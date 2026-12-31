@@ -1,0 +1,44 @@
+partdown 3
+part "Screw ring" {
+  material "PETG"
+  color "#dfeeea"
+  made by print(walls: 5, infill: 100, in_place: true)
+  or made by print(process: "SLA"), material "Clear resin" (density: 1180 kg/m3), warning "The ring is captive, so resin has to drain from round it"
+
+  param neck_thread_d = 27.75 mm in 27..28.6 mm "Bottle neck, across the threads"
+  param thread_pitch = 4.2 mm in 3.6..4.6 mm "Thread pitch, crest to crest"
+  param thread_gap = 0.8 mm in 0.3..1.2 mm "Thread looseness"
+  param grip_d = 35 mm in 34..40 mm "Outside width"
+
+  // why: stops short of the neck between its threads, and leaves a crest that a 0.4 mm nozzle can print
+  let thread_depth = 1.1 mm
+  let bore_r = (neck_thread_d + thread_gap) / 2 - thread_depth
+  // why: catches the chamber's foot by over 2.5 mm, and leaves the lip about 1.7 mm thick at its edge
+  let lip_r = 10 mm
+
+  // A ribbed ring, printed round the chamber's waist
+  sketch ring_plan on xy {
+    disc = circle(d: grip_d)
+    flutes = spin(circle(d: 3 mm, center: [grip_d / 2 + 0.6 mm, 0]), count: 20)
+    outline = disc - flutes
+  }
+  ring_body = extrude(ring_plan, 21 mm)
+
+  // Softens the hand edges
+  top_edge = chamfer(edges(ring_body.top, ring_body.sides), 0.8 mm)
+  low_edge = chamfer(edges(ring_body.bottom, ring_body.sides), 0.8 mm)
+
+  // Room for the bottle neck
+  neck_bore = hole(ring_body.bottom, at: [0, 0], d: 2 * bore_r, depth: 16.1 mm)
+
+  // A sloping lip that pulls the chamber's foot down and prints without supports
+  sketch lip_plan on xz { half = polygon([[0, 16 mm], [bore_r, 16 mm], [bore_r, 16.1 mm], [lip_r, 16.1 mm + bore_r - lip_r], [lip_r, 22 mm], [0, 22 mm]]) }
+  lip_cut = cut(lip_plan, axis: y)
+
+  // Coarse 45 degree thread that prints without supports
+  neck_lead = chamfer(edges(neck_bore.wall, ring_body.bottom), 1 mm)
+  neck_thread = thread(neck_bore.wall, pitch: thread_pitch, length: 12.5 mm, from: ring_body.bottom, depth: thread_depth, angle: 90 deg, root: 1.6 mm)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(ring_body.bottom, at: [0, 0])
+}
