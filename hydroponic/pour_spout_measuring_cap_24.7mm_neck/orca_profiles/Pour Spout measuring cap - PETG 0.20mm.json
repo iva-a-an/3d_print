@@ -1,0 +1,12 @@
+{
+    "type": "process",
+    "name": "Pour Spout measuring cap - PETG 0.20mm",
+    "inherits": "0.20mm Standard @Elegoo CC 0.4 nozzle",
+    "from": "User",
+    "version": "2.4.0.15",
+    "print_settings_id": "Pour Spout measuring cap - PETG 0.20mm",
+    "layer_height": "0.2",
+    "sparse_infill_density": "100%",
+    "enable_support": "0",
+    "wall_loops": "4"
+}

@@ -1,0 +1,17 @@
+partdown 3
+part "Cap seal" {
+  material "TPU"
+  color "#5f6f7a"
+  made by print(walls: 4, infill: 100)
+  or made by cut, material "Silicone rubber" (density: 1150 kg/m3)
+
+  param outer_d = 33.8 mm in 33..35 mm "Outside"
+  param inner_d = 28.8 mm in 28..30 mm "Hole"
+
+  // Soft ring that the cap's rim presses on
+  sketch ring_plan on xy { ring = circle(d: outer_d) - circle(d: inner_d) }
+  seal = extrude(ring_plan, 1.6 mm)
+
+  frame foot = place(seal.bottom, at: [0, 0])
+  frame print_bed = place(seal.bottom, at: [0, 0])
+}

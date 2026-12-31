@@ -1,0 +1,66 @@
+partdown 3
+part "Measuring cap" {
+  material "PETG"
+  color "#dfeeea"
+  made by print(walls: 4, infill: 100)
+  or made by print(walls: 4, infill: 100), material "PLA"
+
+  param inside_d = 30 mm in 29..30.4 mm "Inside width"
+  param letter: count = 0 in 0..1 "0 for A, 1 for B"
+
+  // why: turns the letter and numbers to the front when the cap is shut. It matches the thread's start
+  let front = 254 deg
+  let r = inside_d / 2
+  let out_r = 16.6 mm
+  let floor = 2.4 mm
+  let slope = 2.5 mm
+  let rim_z = 45.2 mm
+  let thread_low = 34 mm
+  // How high a dose stands above the bed, allowing for the sloped corner of the floor
+  let missing = pi * (r * r * slope - (r * r * r - (r - slope) * (r - slope) * (r - slope)) / 3)
+  let level = formula(v, is: floor + (v + missing) / (pi * r * r))
+
+  // A plain cup with a wide foot, and a band near the rim for the thread
+  sketch cup_plan on xz { half = polygon([[0, 0], [17.4 mm, 0], [18 mm, 0.6 mm], [18 mm, 7 mm], [out_r, 8.4 mm], [out_r, thread_low], [out_r + 1.2 mm, thread_low + 1.2 mm], [out_r + 1.2 mm, rim_z - 4.8 mm], [out_r, rim_z - 3.6 mm], [out_r, rim_z], [0, rim_z]]) }
+  cup = revolve(cup_plan, axis: y)
+
+  // Grip for gloved fingers round the foot
+  sketch flute_plan on xy { flutes = spin(circle(d: 3.6 mm, center: [18.8 mm, 0]), count: 24) }
+  flutes = cut(flute_plan, depth: 14.8 mm, both: true)
+
+  // Room for the feed, with a sloped corner that pours out cleanly
+  sketch room_plan on xz { half = polygon([[0, floor], [r - slope, floor], [r, floor + slope], [r, rim_z - 0.8 mm], [r + 1 mm, rim_z + 0.2 mm], [0, rim_z + 0.2 mm]]) }
+  room = cut(room_plan, axis: y)
+
+  // Fine lines inside at 5, 10, 15 and 20 mL, seen from above in any color
+  let tick = formula(v, is: polygon([[r - 0.2 mm, level(v) - 0.5 mm], [r + 0.3 mm, level(v)], [r - 0.2 mm, level(v) + 0.5 mm]]))
+  sketch tick_plan on xz { ticks = tick(5 mL) + tick(10 mL) + tick(15 mL) + tick(20 mL) }
+  level_lines = cut(tick_plan, axis: y)
+
+  // Raised numbers outside, each with a line at its level
+  let mark = formula(v, is: rect(7 mm, 0.8 mm, center: [-5.5 mm, level(v)]))
+  frame number_side = place(origin: [0, 0, 0], z: [-sin(front), cos(front), 0], x: [-cos(front), -sin(front), 0])
+  sketch number_plan on number_side {
+    lines = mark(5 mL) + mark(10 mL) + mark(15 mL) + mark(20 mL)
+    n5 = text("5", height: 3.6 mm, font: bold, at: [0, level(5 mL) - 1.2 mm])
+    n10 = text("10", height: 3.6 mm, font: bold, at: [0, level(10 mL) - 1.8 mm])
+    n15 = text("15", height: 3.6 mm, font: bold, at: [0, level(15 mL) - 1.8 mm])
+    n20 = text("20", height: 3.6 mm, font: bold, at: [0, level(20 mL) - 1.8 mm])
+  }
+  numbers = extrude(number_plan, 0.6 mm, wrap: cup.side(half.edge[4]))
+
+  // Coarse thread that screws into the spout's collar
+  cap_thread = thread(cup.side(half.edge[6]), pitch: 4 mm, from: cup.side(half.edge[7]), depth: 1.2 mm, angle: 90 deg, root: 0.6 mm)
+
+  // The bottle's letter, on the foot, which is on top when the bottle is shut
+  sketch letter_plan on cup.bottom {
+    is_a = turn(text("A", height: 16 mm, font: bold, at: [0, -8 mm], align: center), -front) & rect(26 mm, 24 mm, center: [60 mm * letter, 0])
+    is_b = turn(text("B", height: 16 mm, font: bold, at: [0, -8 mm], align: center), -front) & rect(26 mm, 24 mm, center: [60 mm - 60 mm * letter, 0])
+  }
+  bottle_letter = cut(letter_plan, depth: 0.6 mm)
+
+  frame rim = place(origin: [0, 0, rim_z], z: [0, 0, 1], x: [1, 0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  check capacity(cup.top) >= 25 mL
+}
