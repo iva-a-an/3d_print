@@ -2,7 +2,7 @@
 
 A screw-on pour spout for each 1 L nutrient bottle, green for A and red for B. Each is closed by a clear cap that is also the measuring cup, marked at 5, 10, 15 and 20 ml.
 
-**Status:** the first test ring was too small, because it was sized from the neck between the threads. The ring, spouts and bottle seal are now refitted to 27.75 mm across the threads, and the new ring has not been tried yet. The seals and the no-drip lip are calculated, not tested. Test with plain water first.
+**Status:** the test ring is printed and fits the bottle, with some play. The other parts are not printed yet. The seals and the no-drip lip are calculated, not tested. Test with plain water first.
 
 ![Preview](preview.png)
 
@@ -55,6 +55,8 @@ If the measuring cap is tight in its collar, raise `cap_gap` by 0.2 mm and print
 3. Screw the cap on, open end down, until its rim presses on the soft seal.
 
 ## Testing with water
+Before the leak test, trim any plastic flash off the bottle's rim and wipe off dried nutrient. The soft seal needs a smooth, clean rim.
+
 1. Fill an empty bottle with water, and screw on the spout and then the cap.
 2. Lay it on its side over a sink for ten minutes. If it weeps at the neck, tighten the spout. If it weeps at the cap, tighten the cap.
 3. Stand a cap on a scale, letter side down, and zero it. Fill it to the 20 line at eye level: it should read about 20 g. Being 1 mm high or low is about 0.7 ml.
@@ -73,9 +75,9 @@ If the measuring cap is tight in its collar, raise `cap_gap` by 0.2 mm and print
 |---|---|
 | Neck across the threads | 27.75 |
 | Neck between the threads | 24.80 |
-| Neck height | 16 |
+| Neck height, rim to shoulder | about 19, estimated from a photo (first measured as 16) |
+| Neck opening | about 21, estimated from a photo |
 | Thread height, turns | 12.5, about 2.5 |
 | Gap between threads | about 2 |
 
 ## Assumptions to check
-- The bottle's thread pitch is 4.2 mm, worked out from the measurements above.

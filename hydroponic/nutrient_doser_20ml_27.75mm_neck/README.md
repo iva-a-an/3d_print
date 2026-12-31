@@ -2,7 +2,7 @@
 
 Two dosers that screw onto rigid 1 L nutrient bottles. With the pull cap pushed in, flip the bottle over and the chamber fills. Pull the cap and it is meant to shut the bottle, then pour about 20 ml.
 
-**Status:** the first test ring was too small, because it was sized from the neck between the threads. Everything here is resized for 27.75 mm across the threads, and not printed yet. The fit, the filling and the dose are calculated, not tested. This replaces an earlier version that needed a squeezable bottle.
+**Status:** the test ring is printed and fits the bottle, with some play. The other parts are not printed yet. The fit, the filling and the dose are calculated, not tested. This replaces an earlier version that needed a squeezable bottle.
 
 ![Preview](preview.png)
 
@@ -32,7 +32,7 @@ The STLs are in mm and already the right way up, with no supports.
 The presets have not been test-sliced. They set the process only, so choose your own PETG or TPU filament preset. Dry the filament first, as strings can weld the ring to the chamber. Print both pull caps together so each layer can cool, with the seam in line with a spoke.
 
 ## Trying the fit
-Try the test ring on both bottles. It should spin on by hand for about two turns. The new ring is 35 mm wide outside, the old one was 31 mm. It has the same thread as the pour spout test ring.
+Try the test ring on both bottles. It should spin on by hand for about two turns. It has the same thread as the pour spout test ring.
 - Too tight: raise `thread_gap` by 0.2 mm in `nutrient_doser_20ml.scad`, and export the test ring again.
 - Jams after one turn: change `thread_pitch` by 0.1 mm there.
 
@@ -44,6 +44,8 @@ Try the test ring on both bottles. It should spin on by hand for about two turns
 5. Slip the washer over the lower plug, flat against the foot.
 
 ## Testing with water
+Before the leak test, trim any plastic flash off the bottle's rim and wipe off dried nutrient. The soft seal needs a smooth, clean rim.
+
 1. Fill an empty bottle with water, screw the ring on firmly and push the cap in.
 2. Flip it over a sink for a minute. More than an odd drip means the upper O-ring or the washer isn't sealing.
 3. Pull the cap. The dose should run out and stop. If it keeps running, the lower O-ring isn't sealing.
@@ -65,10 +67,10 @@ Try the test ring on both bottles. It should spin on by hand for about two turns
 |---|---|
 | Neck across the threads | 27.75 |
 | Neck between the threads | 24.80 |
-| Neck height | 16 |
+| Neck height, rim to shoulder | about 19, estimated from a photo (first measured as 16) |
+| Neck opening | about 21, estimated from a photo |
 | Thread height, turns | 12.5, about 2.5 |
 | Gap between threads | about 2 |
 
 ## Assumptions to check
-- The thread pitch is 4.2 mm, worked out from the measurements above. The first ring never went on, so it didn't test this.
-- The neck opening is about 17 mm inside. It must be over 12 mm for the plug to fit, and it fills slowly below about 15 mm.
+- The chamber fills and the air escapes through a 2.5 mm gap round the stem. If it stalls in the water test, that gap needs widening.
