@@ -1,0 +1,51 @@
+partdown 3
+part "Base ring" {
+  material "PETG"
+  color "#cfd6d3"
+  made by print(walls: 5, infill: 100)
+  or made by print(walls: 5, infill: 100), material "ASA"
+
+  param neck_thread_d = 27.75 mm in 27..28.6 mm "Bottle neck, across the threads"
+  param thread_pitch = 4.2 mm in 3.9..4.6 mm "Bottle thread pitch, crest to crest"
+  param thread_gap = 0.8 mm in 0.3..1.2 mm "Bottle thread looseness"
+  param joint_gap = 0.7 mm in 0.4..1.2 mm "Spout thread looseness"
+
+  // Heights are from the bottle's rim
+  // why: the thread stands 1.1 mm in, which clears the 24.8 mm neck between the threads by about 0.75 mm all round
+  let thread_depth = 1.1 mm
+  let bore_r = (neck_thread_d + thread_gap) / 2 - thread_depth
+  let seat_z = 2 mm
+  let skirt_r = 17 mm
+  let grip_r = 21 mm
+  let top_z = 12.4 mm
+  let joint_r = 15.8 mm + joint_gap / 2
+  let bevel_r = 18.3 mm
+  // why: turns the thread to meet the spout's when its foot is down on the step
+  let joint_phase = 310 deg
+
+  // A slim skirt round the bottle's neck that opens into a wider grip
+  sketch outside_plan on xz { half = polygon([[0, -13 mm], [skirt_r, -13 mm], [skirt_r, -3 mm], [grip_r, -3 mm + grip_r - skirt_r], [grip_r, top_z - 0.6 mm], [grip_r - 0.6 mm, top_z], [0, top_z]]) }
+  ring = revolve(outside_plan, axis: y)
+
+  // Grip for gloved fingers
+  sketch flute_plan on xy { flutes = spin(circle(d: 4 mm, center: [grip_r + 0.8 mm, 0]), count: 24) }
+  flutes = cut(flute_plan)
+
+  // Upper thread, which holds the spout's foot. It starts below the step, so that the foot can turn all the way down
+  sketch upper_plan on xz { half = polygon([[0, -4 mm], [joint_r, -4 mm], [joint_r, top_z - (bevel_r - joint_r)], [bevel_r + 1 mm, top_z + 1 mm], [0, top_z + 1 mm]]) }
+  upper_bore = cut(upper_plan, axis: y)
+  joint_thread = thread(upper_bore.wall(half.edge[1]), pitch: 4 mm, depth: 1.2 mm, angle: 90 deg, root: 1 mm)
+
+  // Flat step that the spout's foot lands on
+  sketch step_plan on xz { half = polygon([[0, -5 mm], [skirt_r - 0.1 mm, -5 mm], [skirt_r - 0.1 mm, -3 mm], [19 mm, -1 mm], [19 mm, seat_z], [0, seat_z]]) }
+  step = revolve(step_plan, axis: y)
+
+  // Bottle thread
+  // why: it runs right up to the step, so a thin gasket gets squeezed as well as a thick one
+  sketch neck_plan on xz { half = polygon([[0, -14 mm], [bore_r + 2 mm, -14 mm], [bore_r, -12 mm], [bore_r, seat_z + 1 mm], [0, seat_z + 1 mm]]) }
+  neck_bore = cut(neck_plan, axis: y)
+  neck_thread = thread(neck_bore.wall(half.edge[2]), pitch: thread_pitch, depth: thread_depth, angle: 90 deg, root: 1.6 mm)
+
+  frame seat = place(origin: [0, 0, seat_z], z: [0, 0, 1], x: [cos(joint_phase), sin(joint_phase), 0])
+  frame print_bed = place(ring.bottom, at: [0, 0])
+}

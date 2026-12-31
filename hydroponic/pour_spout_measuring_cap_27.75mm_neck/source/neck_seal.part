@@ -3,17 +3,16 @@ part "Bottle seal" {
   material "TPU"
   color "#5f6f7a"
   made by print(walls: 4, infill: 100)
-  or made by mold, material "Silicone rubber" (density: 1150 kg/m3)
+  or made by cut, material "Silicone rubber" (density: 1150 kg/m3)
 
-  param outer_d = 26.25 mm in 25.5..27.2 mm "Outside"
-  param inner_d = 17 mm in 15..19 mm "Hole"
+  param outer_d = 26 mm in 25.5..26.2 mm "Outside"
+  param inner_d = 20.5 mm in 20..21.5 mm "Hole"
+  param thick = 2 mm in 0.3..2 mm "Thickness"
 
-  // Flat on the bottle's rim, and sloped on top to match the inside of the spout, so it centers itself
-  let ro = outer_d / 2
-  let ri = inner_d / 2
-  sketch section_plan on xz { half = polygon([[ri, 0], [ro, 0], [ro, 1.2 mm], [ri, 1.2 mm + ro - ri]]) }
-  seal = revolve(section_plan, axis: y)
+  // Plain flat ring between the bottle's rim and the spout's flat foot
+  sketch ring_plan on xy { ring = circle(d: outer_d) - circle(d: inner_d) }
+  seal = extrude(ring_plan, thick)
 
-  frame foot = place(seal.bottom, at: [0, 0])
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame print_bed = place(seal.bottom, at: [0, 0])
 }
