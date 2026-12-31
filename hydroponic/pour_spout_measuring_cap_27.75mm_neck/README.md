@@ -81,3 +81,5 @@ Before the leak test, trim any plastic flash off the bottle's rim and wipe off d
 | Gap between threads | about 2 |
 
 ## Assumptions to check
+- The ring was tried on one bottle in the photo. Check that it also fits the other.
+- The seals and the no-drip lip are untested until the water test.
