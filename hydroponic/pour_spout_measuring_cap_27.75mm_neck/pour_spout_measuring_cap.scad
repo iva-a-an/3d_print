@@ -1,12 +1,14 @@
 // Pour spouts with measuring caps, A and B, for rigid 1 L bottles with a 27.75 mm neck thread.
 // A base ring screws onto the bottle and holds the spout's flat foot down on a flat seal. The cap is also the
-// measuring cup: unscrew it, stand it on its flat top, pour to the line, tip it into the bucket and screw it back on.
-// The first printed version leaked at its sloped seal and kept drips round the spout. This one isn't printed yet.
+// measuring cup: unscrew it, stand it on its flat top, pour until the top edge of a fin just goes under, tip it into the
+// bucket and screw it back on. The four fins stand at 5, 10, 15 and 20 ml, and are read from above.
+// The first printed version leaked at its sloped seal, kept drips round the spout, and its lines were hard to see.
+// This one isn't printed yet.
 //
 //   part = "test_ring" : PETG. Thread test, print this first and try it on both bottles.
 //   part = "spout"     : PETG. Set letter to A or B. Flat foot on the bed, no supports.
 //   part = "base_ring" : PETG. Print two. Narrow end on the bed, 5 mm brim, no supports.
-//   part = "cap"       : PETG, clear is best. Set letter to A or B. Open end up, no supports.
+//   part = "cap"       : PETG in a light solid color. Set letter to A or B. Open end up, no supports.
 //   part = "neck_seal" : TPU. Print two, or cut from 0.3 to 2 mm sheet, 26 mm across with a 20.5 mm hole.
 //   part = "cap_seal"  : TPU. Print two. The cap's rim presses on it.
 //   part = "assembled" / "section" : viewing only. turns = 0 is shut.
@@ -35,7 +37,8 @@ cap_pitch     = 4;
 cap_depth     = 1.2;
 
 /* [Measuring cap] */
-inside_d      = 30;   // [29:0.1:30.4] the lines move with it
+weighed_20    = 20;   // [17:0.1:23] what the 20 fin really held, in grams of water. All four fins move to suit
+inside_d      = 30;   // [29:0.1:30.4] the fins move with it
 
 /* [Seals] */
 neck_seal_out = 26;
@@ -73,12 +76,28 @@ cup_r    = inside_d/2;
 cup_out  = 16.6;
 floor_t  = 2.4;
 slope    = 2.5;       // sloped corner, so it pours out cleanly
-rim_z    = 45.2;
-band_z   = 34;        // the thread's band starts here
-front    = 254;       // turns the letter and numbers to the front when the cap is shut
+front    = 254;       // turns the letter to the front when the cap is shut
 missing  = PI*(cup_r*cup_r*slope - (pow(cup_r, 3) - pow(cup_r - slope, 3))/3);
-function level(ml) = floor_t + (ml*1000 + missing)/(PI*cup_r*cup_r);  // height of a dose
+// Fins that step up round the cup. Their tops are narrow, so they vanish cleanly
+fin_t    = 2.6;
+edge_t   = 0.8;
+taper    = 3;
+fin_in   = 7;         // from the cup's middle to a fin
 doses    = [5, 10, 15, 20];
+// Heights of a dose above the floor, from the real room less the sloped corner and every fin that stands in the liquid
+fin_len  = cup_r - fin_in - fin_t*fin_t/(24*cup_r);
+fin_area = fin_t*fin_len;
+fin_cor  = fin_t*slope*slope/2;
+fin_top  = (fin_t - edge_t)*taper/2*fin_len;
+room_a   = PI*cup_r*cup_r;
+dose     = 5000*20/weighed_20;
+h5  = (dose + missing - 4*fin_cor - fin_top)/(room_a - 4*fin_area);
+h10 = (2*dose + missing - 4*fin_cor - 2*fin_top + fin_area*h5)/(room_a - 3*fin_area);
+h15 = (3*dose + missing - 4*fin_cor - 3*fin_top + fin_area*(h5 + h10))/(room_a - 2*fin_area);
+h20 = (4*dose + missing - 4*fin_cor - 4*fin_top + fin_area*(h5 + h10 + h15))/(room_a - fin_area);
+fins = [h5, h10, h15, h20];
+rim_z    = floor_t + h20 + 22.5;  // leaves room for the spout's tip above the tallest fin
+band_z   = rim_z - 11.2;          // the thread's band starts here
 
 // ---- Helpers ----
 // Right-hand 45 degree thread groove. r_open is the open side's radius and r_root the groove's floor,
@@ -193,31 +212,32 @@ module base_ring() translate([0, 0, -skirt_z]) base_ring_in_use();
 module cap(mark) {
     difference() {
         union() {
+            // A plain cup with a wide foot, and a band near the rim for the thread
             difference() {
-                // A plain cup with a wide foot, and a band near the rim for the thread
                 rotate_extrude() polygon([[0, 0], [17.4, 0], [18, 0.6], [18, 7], [cup_out, 8.4], [cup_out, band_z],
                     [cup_out + cap_depth, band_z + cap_depth], [cup_out + cap_depth, rim_z - 4.8],
                     [cup_out, rim_z - 3.6], [cup_out, rim_z], [0, rim_z]]);
                 for (i = [0:23]) rotate(15*i) translate([18.8, 0, -1]) cylinder(d = 3.6, h = 8.4, $fn = 48);
             }
-            // Raised numbers, each with a line at its level
-            intersection() {
-                rotate(front) rotate([90, 0, 180]) linear_extrude(cup_out + 2) for (v = doses) {
-                    translate([-9, level(v) - 0.4]) square([7, 0.8]);
-                    translate([0, level(v) - (v < 10 ? 1.2 : 1.8)]) bold(str(v), 3.6);
-                }
-                difference() { cylinder(r = cup_out + 0.6, h = band_z); translate([0, 0, -1]) cylinder(r = cup_out - 0.3, h = band_z + 2); }
-            }
         }
         // Room for the feed
         rotate_extrude() polygon([[0, floor_t], [cup_r - slope, floor_t], [cup_r, floor_t + slope], [cup_r, rim_z - 0.8],
             [cup_r + 1, rim_z + 0.2], [0, rim_z + 0.2]]);
-        // Fine lines inside at each dose
-        for (v = doses) rotate_extrude() polygon([[cup_r - 0.2, level(v) - 0.5], [cup_r + 0.3, level(v)], [cup_r - 0.2, level(v) + 0.5]]);
         // The thread that screws into the collar
-        thread_cut(cup_out + cap_depth, cup_out, 0.6, cap_pitch, 36, band_z - 4, rim_z + 2);
+        thread_cut(cup_out + cap_depth, cup_out, 0.6, cap_pitch, rim_z - 9.2, band_z - 4, rim_z + 2);
         // The bottle's letter, on top when the bottle is shut
         rotate([180, 0, 0]) translate([0, 0, -0.6]) linear_extrude(1) rotate(-front) translate([0, -8]) bold(mark, 16, "center");
+    }
+    for (k = [0:3]) rotate(45 + 90*k) {
+        // Fin, with its top edge at the dose
+        translate([fin_in, 0, floor_t]) rotate([90, 0, 90]) linear_extrude(cup_r - fin_in + 0.4)
+            polygon([[-fin_t/2, -0.4], [fin_t/2, -0.4], [fin_t/2, fins[k] - taper], [edge_t/2, fins[k]], [-edge_t/2, fins[k]], [-fin_t/2, fins[k] - taper]]);
+        // Its raised number above, near the rim, where it stays dry
+        intersection() {
+            translate([0, 0, floor_t + h20 + 2.5]) rotate([90, 0, -90]) mirror([0, 0, 1]) linear_extrude(cup_out)
+                bold(str(doses[k]), 9, "center");
+            difference() { cylinder(r = cup_r + 0.3, h = rim_z); translate([0, 0, -1]) cylinder(r = cup_r - 0.6, h = rim_z + 2); }
+        }
     }
 }
 

@@ -1,24 +1,40 @@
 partdown 3
 part "Measuring cap" {
   material "PETG"
-  color "#dfeeea"
+  color "#f3efe4"
   made by print(walls: 4, infill: 100)
   or made by print(walls: 4, infill: 100), material "PLA"
 
   param inside_d = 30 mm in 29..30.4 mm "Inside width"
+  param weighed_20 = 20 mL in 17..23 mL "What the 20 fin really held, 1 g of water is 1 mL"
   param letter: count = 0 in 0..1 "0 for A, 1 for B"
 
-  // why: turns the letter and numbers to the front when the cap is shut. It matches the thread's start
+  // why: turns the letter to the front when the cap is shut. It matches the thread's start
   let front = 254 deg
   let r = inside_d / 2
   let out_r = 16.6 mm
   let floor = 2.4 mm
   let slope = 2.5 mm
-  let rim_z = 45.2 mm
-  let thread_low = 34 mm
-  // How high a dose stands above the bed, allowing for the sloped corner of the floor
+  // Four fins show the doses. Each one's top edge goes under just as the cup holds its dose
+  let fin_t = 2.6 mm
+  let edge_t = 0.8 mm
+  let taper = 3 mm
+  let fin_in = 7 mm
+  // why: worked out from the real room, less the sloped corner of the floor and every fin that stands in the liquid
   let missing = pi * (r * r * slope - (r * r * r - (r - slope) * (r - slope) * (r - slope)) / 3)
-  let level = formula(v, is: floor + (v + missing) / (pi * r * r))
+  let fin_len = r - fin_in - fin_t * fin_t / (24 * r)
+  let fin_area = fin_t * fin_len
+  let fin_corner = fin_t * slope * slope / 2
+  let fin_top = (fin_t - edge_t) * taper / 2 * fin_len
+  let room_area = pi * r * r
+  let dose = 5 mL * (20 mL / weighed_20)
+  let h5 = (dose + missing - 4 * fin_corner - fin_top) / (room_area - 4 * fin_area)
+  let h10 = (2 * dose + missing - 4 * fin_corner - 2 * fin_top + fin_area * h5) / (room_area - 3 * fin_area)
+  let h15 = (3 * dose + missing - 4 * fin_corner - 3 * fin_top + fin_area * (h5 + h10)) / (room_area - 2 * fin_area)
+  let h20 = (4 * dose + missing - 4 * fin_corner - 4 * fin_top + fin_area * (h5 + h10 + h15)) / (room_area - fin_area)
+  // why: leaves room for the spout's tip above the tallest fin when the cap is shut
+  let rim_z = floor + h20 + 22.5 mm
+  let thread_low = rim_z - 11.2 mm
 
   // A plain cup with a wide foot, and a band near the rim for the thread
   sketch cup_plan on xz { half = polygon([[0, 0], [17.4 mm, 0], [18 mm, 0.6 mm], [18 mm, 7 mm], [out_r, 8.4 mm], [out_r, thread_low], [out_r + 1.2 mm, thread_low + 1.2 mm], [out_r + 1.2 mm, rim_z - 4.8 mm], [out_r, rim_z - 3.6 mm], [out_r, rim_z], [0, rim_z]]) }
@@ -32,22 +48,35 @@ part "Measuring cap" {
   sketch room_plan on xz { half = polygon([[0, floor], [r - slope, floor], [r, floor + slope], [r, rim_z - 0.8 mm], [r + 1 mm, rim_z + 0.2 mm], [0, rim_z + 0.2 mm]]) }
   room = cut(room_plan, axis: y)
 
-  // Fine lines inside at 5, 10, 15 and 20 mL, seen from above in any color
-  let tick = formula(v, is: polygon([[r - 0.2 mm, level(v) - 0.5 mm], [r + 0.3 mm, level(v)], [r - 0.2 mm, level(v) + 0.5 mm]]))
-  sketch tick_plan on xz { ticks = tick(5 mL) + tick(10 mL) + tick(15 mL) + tick(20 mL) }
-  level_lines = cut(tick_plan, axis: y)
+  // Fins that step up round the cup, seen from above in any color. Their tops are narrow, so they vanish cleanly
+  let fin = formula(h, is: polygon([[-fin_t / 2, floor - 0.4 mm], [fin_t / 2, floor - 0.4 mm], [fin_t / 2, floor + h - taper], [edge_t / 2, floor + h], [-edge_t / 2, floor + h], [-fin_t / 2, floor + h - taper]]))
+  frame side_5 = place(origin: [fin_in * cos(45 deg), fin_in * sin(45 deg), 0], z: [cos(45 deg), sin(45 deg), 0], x: [-sin(45 deg), cos(45 deg), 0])
+  sketch fin_plan_5 on side_5 { fin = fin(h5) }
+  fin_5 = extrude(fin_plan_5, r - fin_in + 0.4 mm)
+  frame side_10 = place(origin: [fin_in * cos(135 deg), fin_in * sin(135 deg), 0], z: [cos(135 deg), sin(135 deg), 0], x: [-sin(135 deg), cos(135 deg), 0])
+  sketch fin_plan_10 on side_10 { fin = fin(h10) }
+  fin_10 = extrude(fin_plan_10, r - fin_in + 0.4 mm)
+  frame side_15 = place(origin: [fin_in * cos(225 deg), fin_in * sin(225 deg), 0], z: [cos(225 deg), sin(225 deg), 0], x: [-sin(225 deg), cos(225 deg), 0])
+  sketch fin_plan_15 on side_15 { fin = fin(h15) }
+  fin_15 = extrude(fin_plan_15, r - fin_in + 0.4 mm)
+  frame side_20 = place(origin: [fin_in * cos(315 deg), fin_in * sin(315 deg), 0], z: [cos(315 deg), sin(315 deg), 0], x: [-sin(315 deg), cos(315 deg), 0])
+  sketch fin_plan_20 on side_20 { fin = fin(h20) }
+  fin_20 = extrude(fin_plan_20, r - fin_in + 0.4 mm)
 
-  // Raised numbers outside, each with a line at its level
-  let mark = formula(v, is: rect(7 mm, 0.8 mm, center: [-5.5 mm, level(v)]))
-  frame number_side = place(origin: [0, 0, 0], z: [-sin(front), cos(front), 0], x: [-cos(front), -sin(front), 0])
-  sketch number_plan on number_side {
-    lines = mark(5 mL) + mark(10 mL) + mark(15 mL) + mark(20 mL)
-    n5 = text("5", height: 3.6 mm, font: bold, at: [0, level(5 mL) - 1.2 mm])
-    n10 = text("10", height: 3.6 mm, font: bold, at: [0, level(10 mL) - 1.8 mm])
-    n15 = text("15", height: 3.6 mm, font: bold, at: [0, level(15 mL) - 1.8 mm])
-    n20 = text("20", height: 3.6 mm, font: bold, at: [0, level(20 mL) - 1.8 mm])
-  }
-  numbers = extrude(number_plan, 0.6 mm, wrap: cup.side(half.edge[4]))
+  // Big raised numbers above each fin, near the rim, where they stay dry
+  let number_z = floor + h20 + 2.5 mm
+  frame wall_5 = place(origin: [0, 0, 0], z: [-cos(45 deg), -sin(45 deg), 0], x: [sin(45 deg), -cos(45 deg), 0])
+  sketch number_plan_5 on wall_5 { number = text("5", height: 9 mm, font: bold, at: [0, number_z], align: center) }
+  number_5 = extrude(number_plan_5, 0.6 mm, wrap: room.wall(half.edge[2]))
+  frame wall_10 = place(origin: [0, 0, 0], z: [-cos(135 deg), -sin(135 deg), 0], x: [sin(135 deg), -cos(135 deg), 0])
+  sketch number_plan_10 on wall_10 { number = text("10", height: 9 mm, font: bold, at: [0, number_z], align: center) }
+  number_10 = extrude(number_plan_10, 0.6 mm, wrap: room.wall(half.edge[2]))
+  frame wall_15 = place(origin: [0, 0, 0], z: [-cos(225 deg), -sin(225 deg), 0], x: [sin(225 deg), -cos(225 deg), 0])
+  sketch number_plan_15 on wall_15 { number = text("15", height: 9 mm, font: bold, at: [0, number_z], align: center) }
+  number_15 = extrude(number_plan_15, 0.6 mm, wrap: room.wall(half.edge[2]))
+  frame wall_20 = place(origin: [0, 0, 0], z: [-cos(315 deg), -sin(315 deg), 0], x: [sin(315 deg), -cos(315 deg), 0])
+  sketch number_plan_20 on wall_20 { number = text("20", height: 9 mm, font: bold, at: [0, number_z], align: center) }
+  number_20 = extrude(number_plan_20, 0.6 mm, wrap: room.wall(half.edge[2]))
 
   // Coarse thread that screws into the spout's collar
   cap_thread = thread(cup.side(half.edge[6]), pitch: 4 mm, from: cup.side(half.edge[7]), depth: 1.2 mm, angle: 90 deg, root: 0.6 mm)
