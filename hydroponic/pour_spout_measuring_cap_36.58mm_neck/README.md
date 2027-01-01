@@ -14,6 +14,7 @@ A screw-on pour spout for a bottle with a wider neck than the 1 L nutrient bottl
 | `pour_spout_base_ring.stl` | Screws onto the bottle and holds the spout | 1 |
 | `pour_spout_measuring_cap_15ml.stl` | Cap and measuring cup | 1 |
 | `pour_spout_bottle_seal_tpu.stl` | Flat seal for the bottle's rim. It can be cut from sheet instead | 1 |
+| `pour_spout_bottle_seal_petg_0.4mm.stl` | Thin bottle seal to try in PETG, in place of the TPU one. Untested | 1 |
 | `pour_spout_cap_seal_tpu.stl` | Soft seal for the cap's rim. Same as the 27.75 mm design's | 1 |
 | `pour_spout_measuring_cap.scad` | Editable OpenSCAD model of all parts. Set `part` at the top, then render and export | |
 | `source/` | The same model in Partdown, used by the online 3D design | |
@@ -51,6 +52,18 @@ Try the test ring on the bottle before you print anything else. It should spin o
 - Pulls straight off: lower `thread_gap` by 0.2 mm.
 - Spout tight in its base ring: raise `joint_gap` by 0.2 mm and print the ring again.
 - Measuring cap tight in its collar: raise `cap_gap` by 0.2 mm and print the spout again.
+
+## Trying a thin PETG bottle seal
+`pour_spout_bottle_seal_petg_0.4mm.stl` is 0.4 mm thick, two layers, so it can bend a little to follow the rim. PETG doesn't squash like TPU or rubber, so it may weep. Do the water test before you trust it.
+- Turn on ironing for a smoother top: Process → Quality → Ironing → Ironing type → Topmost surface. Put that side against the bottle's rim.
+- If it weeps, tighten the base ring once. If it still weeps, use a soft seal.
+- The cap seal has to stay 1.6 mm thick. `pour_spout_cap_seal_tpu.stl` can be printed in PETG for a trial, but it's less likely to seal.
+
+## Using it with an alkaline silica supplement
+This bottle holds a silica supplement with a pH of about 11, by its safety data sheet. PETG's makers' charts rate it poorly with alkalis, so treat PETG parts as a trial: rinse the spout and cap after use, and replace them if they craze, go cloudy or crack. ASA should last better.
+- Silica dries to a hard crust that can jam the threads and spoil the seals. Rinse and wipe before it dries.
+- Don't share the cap with A or B concentrate, even though it fits. Silica mixed with them forms solids.
+- Refit the bottle's own cap for storage.
 
 ## Cutting the bottle seal from sheet
 Cut a flat ring **34.5 mm across with a 24 mm hole**. Any thickness from **0.3 to 2 mm** should tighten fully.
