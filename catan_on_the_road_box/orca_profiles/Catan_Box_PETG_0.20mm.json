@@ -1,0 +1,20 @@
+{
+    "type": "process",
+    "name": "Catan_Box_PETG_0.20mm",
+    "inherits": "0.20mm Standard @Elegoo CC 0.4 nozzle",
+    "from": "User",
+    "version": "2.4.0.15",
+    "print_settings_id": "Catan_Box_PETG_0.20mm",
+    "layer_height": "0.2",
+    "wall_generator": "arachne",
+    "wall_loops": "3",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "4",
+    "sparse_infill_density": "15%",
+    "elefant_foot_compensation": "0.15",
+    "seam_position": "back",
+    "outer_wall_speed": "60",
+    "initial_layer_speed": "30",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+}

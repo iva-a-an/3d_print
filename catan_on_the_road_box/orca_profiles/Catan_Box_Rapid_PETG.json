@@ -1,0 +1,46 @@
+{
+    "type": "filament",
+    "name": "Catan_Box_Rapid_PETG",
+    "inherits": "Elegoo Rapid PETG @ECC",
+    "from": "User",
+    "version": "2.4.0.15",
+    "filament_settings_id": [
+        "Catan_Box_Rapid_PETG"
+    ],
+    "filament_extruder_variant": [
+        "Direct Drive Standard"
+    ],
+    "close_fan_the_first_x_layers": [
+        "2"
+    ],
+    "fan_min_speed": [
+        "30"
+    ],
+    "fan_max_speed": [
+        "60"
+    ],
+    "overhang_fan_speed": [
+        "90"
+    ],
+    "filament_max_volumetric_speed": [
+        "15"
+    ],
+    "filament_retraction_length": [
+        "0.8"
+    ],
+    "filament_retraction_speed": [
+        "35"
+    ],
+    "nozzle_temperature": [
+        "240"
+    ],
+    "nozzle_temperature_initial_layer": [
+        "245"
+    ],
+    "textured_plate_temp": [
+        "75"
+    ],
+    "textured_plate_temp_initial_layer": [
+        "80"
+    ]
+}
