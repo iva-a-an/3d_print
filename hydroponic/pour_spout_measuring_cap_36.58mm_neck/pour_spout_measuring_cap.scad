@@ -3,7 +3,7 @@
 // measuring cup: unscrew it, stand it on its flat top, pour until the top edge of a fin just goes under, tip it out
 // and screw it back on. The three fins stand at 5, 10 and 15 ml, and are read from above.
 // Wider version of the 27.75 mm one, which was printed and works. Not printed yet.
-// GUESSES until measured: thread_pitch, neck_h and opening_d. Check them on the bottle.
+// Not measured exactly yet: thread_pitch (about 4) and opening_d (a guess). Check them on the bottle.
 //
 //   part = "test_ring" : PETG. Thread test, print this first and try it on the bottle.
 //   part = "spout"     : PETG. Flat foot on the bed, no supports.
@@ -21,7 +21,7 @@ turns  = 0;           // [0:0.25:12]
 neck_thread_d = 36.58; // measured across the outside of the threads
 neck_core_d   = 31.7;  // measured between the threads
 thread_pitch  = 4.2;   // [3.5:0.05:6.5] GUESS. Crest to crest. Wrong if the ring jams after one turn
-neck_h        = 19;    // [15:0.5:26] GUESS. Rim to shoulder. The ring stops 6 mm short of it
+neck_h        = 17.3;  // [15:0.1:26] measured. Rim to shoulder. The ring stops 6 mm short of it
 opening_d     = 27;    // [24:0.5:29.5] GUESS. Inside the rim. Sets the seal's hole
 thread_gap    = 0.8;   // [0.3:0.1:1.4] looseness. Raise by 0.2 if the ring is too tight
 thread_depth  = 1.2;   // reaches 0.8 mm behind the bottle's thread, and stays 1.6 mm clear of its neck

@@ -2,13 +2,12 @@
 
 A screw-on pour spout for a bottle with a wider neck than the 1 L nutrient bottles. It's closed by a cap that is also the measuring cup. Three fins inside mark 5, 10 and 15 ml, and are read from above, so the cap doesn't need to be clear.
 
-**Status:** not printed yet. It's the wider version of the [27.75 mm design](../pour_spout_measuring_cap_27.75mm_neck/), which was printed and works well. **Three sizes of this bottle are still guesses**, so print the test ring first:
+**Status:** not printed yet. It's the wider version of the [27.75 mm design](../pour_spout_measuring_cap_27.75mm_neck/), which was printed and works well. **Two sizes of this bottle are still uncertain**, so print the test ring first:
 
-| Guess | Value | Setting in the `.scad` | If it's wrong |
+| Uncertain size | Value | Setting in the `.scad` | If it's wrong |
 |---|---|---|---|
-| Thread pitch, top of one thread to the top of the next | 4.2 mm | `thread_pitch` | The ring jams after about one turn |
-| Neck height, rim to shoulder | 19 mm | `neck_h` | Shorter than about 15 mm, and the ring may hit the shoulder before it seals |
-| Opening inside the rim | 27 mm | `opening_d` | Below about 24 mm the seal overhangs into the opening. Above about 30 mm it may not seat on the rim |
+| Thread pitch, top of one thread to the top of the next. Measured roughly as 4 mm | 4.2 mm | `thread_pitch` | The ring jams after about one turn |
+| Opening inside the rim. A guess | 27 mm | `opening_d` | Below about 24 mm the seal overhangs into the opening. Above about 30 mm it may not seat on the rim |
 
 ![Preview](preview.png)
 
@@ -102,6 +101,6 @@ Expect about ±0.5 ml at any mark until you've checked yours. Zero the empty cap
 |---|---|
 | Neck across the threads | 36.58, measured |
 | Neck between the threads | 31.70, measured |
-| Thread pitch | 4.2, guess |
-| Neck height, rim to shoulder | 19, guess |
+| Thread pitch | 4.2, roughly measured as 4 |
+| Neck height, rim to shoulder | 17.3, measured |
 | Neck opening | 27, guess |

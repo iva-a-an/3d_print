@@ -3,9 +3,9 @@ assembly "Pour spout with 15 ml measuring cap" {
   // Set these to your bottle and the parts follow
   param neck_thread_d = 36.58 mm in 35.5..37.6 mm "Bottle neck, across the threads (measured)"
   param neck_core_d = 31.7 mm in 30.5..32.7 mm "Bottle neck, between the threads (measured)"
-  param thread_pitch = 4.2 mm in 3.5..6.5 mm "Bottle thread pitch, crest to crest (GUESS)"
+  param thread_pitch = 4.2 mm in 3.5..6.5 mm "Bottle thread pitch, crest to crest (about 4, rough)"
   param thread_gap = 0.8 mm in 0.3..1.4 mm "Bottle thread looseness"
-  param neck_h = 19 mm in 15..26 mm "Bottle neck height, rim to shoulder (GUESS)"
+  param neck_h = 17.3 mm in 15..26 mm "Bottle neck height, rim to shoulder (measured)"
   param opening_d = 27 mm in 24..29.5 mm "Opening inside the bottle's rim (GUESS)"
 
   use spout = part("spout.part")
