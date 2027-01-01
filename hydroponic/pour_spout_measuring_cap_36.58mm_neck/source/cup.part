@@ -1,0 +1,84 @@
+partdown 3
+part "Measuring cap" {
+  material "PETG"
+  color "#f3efe4"
+  made by print(walls: 4, infill: 100)
+  or made by print(walls: 4, infill: 100), material "PLA"
+
+  param inside_d = 30 mm in 29..30.4 mm "Inside width"
+  param weighed_15 = 15 mL in 12.5..17.5 mL "What the 15 fin really held, 1 g of water is 1 mL"
+
+  // why: turns the "15 ml" mark to the front when the cap is shut. It matches the thread's start
+  let front = 254 deg
+  let r = inside_d / 2
+  let out_r = 16.6 mm
+  let floor = 2.4 mm
+  let slope = 2.5 mm
+  // Three fins show the doses. Each one's top edge goes under just as the cup holds its dose
+  let fin_t = 2.6 mm
+  let edge_t = 0.8 mm
+  let taper = 3 mm
+  let fin_in = 7 mm
+  // why: worked out from the real room, less the sloped corner of the floor and every fin that stands in the liquid
+  let missing = pi * (r * r * slope - (r * r * r - (r - slope) * (r - slope) * (r - slope)) / 3)
+  let fin_len = r - fin_in - fin_t * fin_t / (24 * r)
+  let fin_area = fin_t * fin_len
+  let fin_corner = fin_t * slope * slope / 2
+  let fin_top = (fin_t - edge_t) * taper / 2 * fin_len
+  let room_area = pi * r * r
+  let dose = 5 mL * (15 mL / weighed_15)
+  let h5 = (dose + missing - 3 * fin_corner - fin_top) / (room_area - 3 * fin_area)
+  let h10 = (2 * dose + missing - 3 * fin_corner - 2 * fin_top + fin_area * h5) / (room_area - 2 * fin_area)
+  let h15 = (3 * dose + missing - 3 * fin_corner - 3 * fin_top + fin_area * (h5 + h10)) / (room_area - fin_area)
+  // why: leaves room for the spout's tip above the tallest fin when the cap is shut
+  let rim_z = floor + h15 + 22.5 mm
+  let thread_low = rim_z - 11.2 mm
+
+  // A plain cup with a wide foot, and a band near the rim for the thread
+  sketch cup_plan on xz { half = polygon([[0, 0], [17.4 mm, 0], [18 mm, 0.6 mm], [18 mm, 7 mm], [out_r, 8.4 mm], [out_r, thread_low], [out_r + 1.2 mm, thread_low + 1.2 mm], [out_r + 1.2 mm, rim_z - 4.8 mm], [out_r, rim_z - 3.6 mm], [out_r, rim_z], [0, rim_z]]) }
+  cup = revolve(cup_plan, axis: y)
+
+  // Grip for gloved fingers round the foot
+  sketch flute_plan on xy { flutes = spin(circle(d: 3.6 mm, center: [18.8 mm, 0]), count: 24) }
+  flutes = cut(flute_plan, depth: 14.8 mm, both: true)
+
+  // Room for the feed, with a sloped corner that pours out cleanly
+  sketch room_plan on xz { half = polygon([[0, floor], [r - slope, floor], [r, floor + slope], [r, rim_z - 0.8 mm], [r + 1 mm, rim_z + 0.2 mm], [0, rim_z + 0.2 mm]]) }
+  room = cut(room_plan, axis: y)
+
+  // Fins that step up round the cup, seen from above in any color. Their tops are narrow, so they vanish cleanly
+  let fin = formula(h, is: polygon([[-fin_t / 2, floor - 0.4 mm], [fin_t / 2, floor - 0.4 mm], [fin_t / 2, floor + h - taper], [edge_t / 2, floor + h], [-edge_t / 2, floor + h], [-fin_t / 2, floor + h - taper]]))
+  frame side_5 = place(origin: [fin_in * cos(30 deg), fin_in * sin(30 deg), 0], z: [cos(30 deg), sin(30 deg), 0], x: [-sin(30 deg), cos(30 deg), 0])
+  sketch fin_plan_5 on side_5 { fin = fin(h5) }
+  fin_5 = extrude(fin_plan_5, r - fin_in + 0.4 mm)
+  frame side_10 = place(origin: [fin_in * cos(150 deg), fin_in * sin(150 deg), 0], z: [cos(150 deg), sin(150 deg), 0], x: [-sin(150 deg), cos(150 deg), 0])
+  sketch fin_plan_10 on side_10 { fin = fin(h10) }
+  fin_10 = extrude(fin_plan_10, r - fin_in + 0.4 mm)
+  frame side_15 = place(origin: [fin_in * cos(270 deg), fin_in * sin(270 deg), 0], z: [cos(270 deg), sin(270 deg), 0], x: [-sin(270 deg), cos(270 deg), 0])
+  sketch fin_plan_15 on side_15 { fin = fin(h15) }
+  fin_15 = extrude(fin_plan_15, r - fin_in + 0.4 mm)
+
+  // Big raised numbers above each fin, near the rim, where they stay dry
+  let number_z = floor + h15 + 2.5 mm
+  frame wall_5 = place(origin: [0, 0, 0], z: [-cos(30 deg), -sin(30 deg), 0], x: [sin(30 deg), -cos(30 deg), 0])
+  sketch number_plan_5 on wall_5 { number = text("5", height: 9 mm, font: bold, at: [0, number_z], align: center) }
+  number_5 = extrude(number_plan_5, 0.6 mm, wrap: room.wall(half.edge[2]))
+  frame wall_10 = place(origin: [0, 0, 0], z: [-cos(150 deg), -sin(150 deg), 0], x: [sin(150 deg), -cos(150 deg), 0])
+  sketch number_plan_10 on wall_10 { number = text("10", height: 9 mm, font: bold, at: [0, number_z], align: center) }
+  number_10 = extrude(number_plan_10, 0.6 mm, wrap: room.wall(half.edge[2]))
+  frame wall_15 = place(origin: [0, 0, 0], z: [-cos(270 deg), -sin(270 deg), 0], x: [sin(270 deg), -cos(270 deg), 0])
+  sketch number_plan_15 on wall_15 { number = text("15", height: 9 mm, font: bold, at: [0, number_z], align: center) }
+  number_15 = extrude(number_plan_15, 0.6 mm, wrap: room.wall(half.edge[2]))
+
+  // Coarse thread that screws into the spout's collar
+  cap_thread = thread(cup.side(half.edge[6]), pitch: 4 mm, from: cup.side(half.edge[7]), depth: 1.2 mm, angle: 90 deg, root: 0.6 mm)
+
+  // Full dose, on the foot, which is on top when the bottle is shut. It tells this cap from a 20 ml one
+  sketch mark_plan on cup.bottom { mark = turn(text("15 ml", height: 7.5 mm, font: bold, at: [0, -3.5 mm], align: center), -front) }
+  dose_mark = cut(mark_plan, depth: 0.6 mm)
+
+  frame rim = place(origin: [0, 0, rim_z], z: [0, 0, 1], x: [1, 0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  check capacity(cup.top) >= 20 mL
+}

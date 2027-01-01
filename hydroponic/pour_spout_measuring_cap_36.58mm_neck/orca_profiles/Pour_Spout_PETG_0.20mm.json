@@ -1,0 +1,14 @@
+{
+    "type": "process",
+    "name": "Pour_Spout_PETG_0.20mm",
+    "inherits": "0.20mm Standard @Elegoo CC 0.4 nozzle",
+    "from": "User",
+    "version": "2.4.0.15",
+    "print_settings_id": "Pour_Spout_PETG_0.20mm",
+    "layer_height": "0.2",
+    "sparse_infill_density": "100%",
+    "enable_support": "0",
+    "wall_loops": "5",
+    "brim_type": "no_brim",
+    "elefant_foot_compensation": "0.15"
+}

@@ -3,7 +3,7 @@
 // measuring cup: unscrew it, stand it on its flat top, pour until the top edge of a fin just goes under, tip it into the
 // bucket and screw it back on. The four fins stand at 5, 10, 15 and 20 ml, and are read from above.
 // The first printed version leaked at its sloped seal, kept drips round the spout, and its lines were hard to see.
-// This one isn't printed yet.
+// This one is printed and works well.
 //
 //   part = "test_ring" : PETG. Thread test, print this first and try it on both bottles.
 //   part = "spout"     : PETG. Set letter to A or B. Flat foot on the bed, no supports.

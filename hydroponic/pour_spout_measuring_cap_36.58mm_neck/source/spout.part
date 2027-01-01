@@ -1,0 +1,97 @@
+partdown 3
+part "Pour spout" {
+  material "PETG"
+  color "#2f6fb0"
+  made by print(walls: 5, infill: 100)
+  or made by print(walls: 5, infill: 100), material "ASA"
+
+  param spout_z = 40.5 mm in 39..50 mm "Spout tip above the bottle's rim"
+  param floor_slope = 35 deg in 25..35 deg "Slope of the drip floor"
+  param cap_gap = 0.7 mm in 0.4..1.2 mm "Cap thread looseness"
+  // why: turns the cap so that its thread meets this one when it is shut
+  let cap_phase = 254 deg
+
+  // Heights are from the bottle's rim. The soft seal fills the first 2 mm
+  let seat_z = 2 mm
+  let drain_z = 5 mm
+  let ledge_z = 18 mm
+  let top_z = ledge_z + 12.9 mm
+  let well_r = 16.6 mm + cap_gap / 2
+  let grip_r = 21 mm
+  let joint_r = 21 mm
+  let spout_in = 6 mm
+  let spout_out = 7.5 mm
+  // why: the spout stands forward, which leaves room for a wide drain behind it and none for a puddle in front
+  let spout_y = -4 mm
+  let drain_y = 7 mm
+  let drain_r = 2.7 mm
+
+  // Solid double bottom. Its flat underside is the seal's seat, and it prints on the bed, so it comes out smooth
+  sketch core_plan on xz { half = polygon([[0, seat_z], [14.8 mm, seat_z], [14.8 mm, ledge_z], [0, ledge_z]]) }
+  core = revolve(core_plan, axis: y)
+
+  // Steep drip floor. Every side slopes to the drain at the back
+  frame drain_axis = place(origin: [0, drain_y, 0], z: [0, -1, 0], x: [1, 0, 0])
+  sketch floor_plan on drain_axis { half = polygon([[0, drain_z], [drain_r, drain_z], [drain_r + 32 mm, drain_z + 32 mm * tan(floor_slope)], [0, drain_z + 32 mm * tan(floor_slope)]]) }
+  drip_floor = cut(floor_plan, axis: y)
+
+  // Foot that screws into the base ring. Its coarse 45 degree thread runs on under the collar
+  sketch foot_plan on xz { half = polygon([[11.4 mm, seat_z], [joint_r - 0.6 mm, seat_z], [joint_r, seat_z + 0.6 mm], [joint_r, 16 mm], [13.8 mm, 16 mm], [11.4 mm, drain_z]]) }
+  foot = revolve(foot_plan, axis: y)
+  joint_thread = thread(foot.side(half.edge[2]), pitch: 4 mm, from: core.bottom, depth: 1.2 mm, angle: 90 deg, root: 0.6 mm)
+
+  // Collar that the measuring cap screws into. It grows straight out of the foot, so it prints without supports
+  let flare = 11.6 mm
+  sketch collar_plan on xz { half = polygon([[12.9 mm, flare], [grip_r - 1.4 mm, flare], [grip_r, flare + 1.4 mm], [grip_r, top_z - 0.8 mm], [grip_r - 0.8 mm, top_z], [well_r + 1 mm, top_z], [well_r, top_z - 1 mm], [well_r, ledge_z], [14.3 mm, ledge_z]]) }
+  collar = revolve(collar_plan, axis: y)
+
+  // Arrow that points to the pouring lip. Keep it at the bottom as you pour
+  sketch arrow_plan on xz { arrow = polygon([[-1.6 mm, 18 mm], [1.6 mm, 18 mm], [1.6 mm, 22.6 mm], [4.4 mm, 22.6 mm], [0, 28.2 mm], [-4.4 mm, 22.6 mm], [-1.6 mm, 22.6 mm]]) }
+  pour_arrow = cut(arrow_plan, depth: 0.6 mm, wrap: collar.side(half.edge[2]))
+
+  // Grip for gloved fingers, left plain at the front for the arrow
+  frame flute_plane = place(origin: [0, 0, top_z], z: [0, 0, 1], x: [1, 0, 0])
+  sketch flute_plan on flute_plane {
+    flute = turn(circle(d: 4 mm, center: [grip_r + 0.8 mm, 0]), -45 deg)
+    flutes = spin(flute, count: 19, step: 15 deg)
+  }
+  flutes = cut(flute_plan, depth: top_z - 14.5 mm)
+
+  // Roof in front of the spout, so drips run off to both sides
+  frame roof_side = place(origin: [0, -6 mm, 0], z: [0, -1, 0], x: [1, 0, 0])
+  let roof_z = ledge_z + 2.5 mm
+  sketch roof_plan on roof_side { roof = polygon([[-5 mm, roof_z - 5 mm * tan(35 deg)], [-5 mm, ledge_z - 6 mm], [5 mm, ledge_z - 6 mm], [5 mm, roof_z - 5 mm * tan(35 deg)], [0, roof_z]]) }
+  drip_roof = extrude(roof_plan, 7.8 mm)
+
+  // Spout, a closed tube flared at the top to a sharp edge that lets go of the last drop
+  let flare_z = spout_z - 3.6 mm
+  frame spout_axis = place(origin: [0, spout_y, 0], z: [0, -1, 0], x: [1, 0, 0])
+  sketch spout_plan on spout_axis { half = polygon([[0, seat_z + 1 mm], [spout_out, seat_z + 1 mm], [spout_out, flare_z], [spout_out + 2.1 mm, flare_z + 2.1 mm], [spout_out + 2.1 mm, spout_z], [0, spout_z]]) }
+  spout = revolve(spout_plan, axis: y)
+
+  // Straight way out of the bottle
+  sketch bore_plan on spout_axis { half = polygon([[0, seat_z - 1 mm], [spout_in, seat_z - 1 mm], [spout_in, spout_z - 3.5 mm], [spout_in + 4 mm, spout_z + 0.5 mm], [0, spout_z + 0.5 mm]]) }
+  bore = cut(bore_plan, axis: y)
+
+  // Slants the top, so the front edge is the pouring lip
+  sketch slant_plan on yz { above = polygon([[spout_y - 9.6 mm, spout_z - 0.4 mm], [spout_y + 12 mm, spout_z - 9 mm], [spout_y + 12 mm, spout_z + 5 mm], [spout_y - 9.6 mm, spout_z + 5 mm]]) }
+  slant = cut(slant_plan, depth: 30 mm, both: true)
+
+  // why: its own way back to the bottle, straight down behind the spout. It also lets air in as you pour
+  frame drain_plane = place(origin: [0, 0, seat_z + 10 mm], z: [0, 0, 1], x: [1, 0, 0])
+  sketch drain_plan on drain_plane {
+    drain = circle(d: 2 * drain_r, center: [-2.8 mm, drain_y]) + circle(d: 2 * drain_r, center: [2.8 mm, drain_y]) + rect(5.6 mm, 2 * drain_r, center: [0, drain_y])
+  }
+  drain = cut(drain_plan, depth: 10 mm)
+
+  // Coarse 45 degree thread for the measuring cap
+  cap_thread = thread(collar.side(half.edge[6]), pitch: 4 mm, length: 10 mm, from: collar.side(half.edge[4]), depth: 1.2 mm, angle: 90 deg, root: 1 mm)
+
+  frame rim = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat = place(origin: [0, 0, seat_z], z: [0, 0, 1], x: [1, 0, 0])
+  frame ledge = place(origin: [0, 0, ledge_z], z: [0, 0, 1], x: [1, 0, 0])
+  // why: 0.1 mm above the soft ring's top as drawn. In use the cap squeezes the ring
+  frame cap_seat = place(origin: [0, 0, ledge_z + 1.6 mm], z: [0, 0, 1], x: [cos(cap_phase), sin(cap_phase), 0])
+  frame print_bed = place(origin: [0, 0, seat_z], z: [0, 0, -1], x: [1, 0, 0])
+}

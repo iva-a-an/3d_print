@@ -2,15 +2,15 @@
 
 A screw-on pour spout for each 1 L nutrient bottle, green for A and red for B. Each is closed by a cap that is also the measuring cup. Four fins inside mark 5, 10, 15 and 20 ml, and are read from above, so the cap doesn't need to be clear.
 
-**Status:** the first version was printed and tested on the bottle. The neck thread fits well, but it had three faults, and this version changes the parts behind them. It isn't printed yet.
+**Status:** printed and in use, and works well. An earlier version had three faults, which this one fixes:
 
-| What the test showed | Likely cause | Change |
+| What the first version did | Likely cause | Change |
 |---|---|---|
 | Liquid stayed round the spout, then ran out past the cap on the next pour | The floor sloped only gently to a slot. With a nearly full bottle that slot is lower than the pouring lip | Floor slopes about 35° to a wide drain behind a closed, shorter spout |
 | The bottle seal didn't seal well | It sat on a sloped, printed overhang | Flat double bottom, printed face down on the bed, on a flat seal |
 | The cap wasn't see-through, and its inside lines were hard to see | Printed PETG scatters light, and the lines were only 0.3 mm deep | Four fins that step up round the inside, each with a 9 mm number above it |
 
-**Reprint:** both spouts, both measuring caps, two base rings (new) and two bottle seals (or cut them). **Keep:** cap seals and test ring.
+For a bottle with a wider neck, see the [36.58 mm version](../pour_spout_measuring_cap_36.58mm_neck/).
 
 ![Preview](preview.png)
 
@@ -120,7 +120,6 @@ Don't weigh feed for this, as it's heavier than water.
 | Gap between threads | about 2 |
 
 ## Assumptions to check
-- The new cap is calculated, not printed. Check that the fins are easy to see and weigh the 20 ml mark.
-- The new drain, flat seal and base ring joint are calculated, not printed. On the model no puddle is left round the spout, though a thin film always clings.
+- Weigh the 20 ml mark if you need it exact. The volumes are calculated from the print file.
 - With a brim-full bottle the drain is only just higher than the pouring lip, so tilt slowly for the first few doses.
-- The ring was tried on one bottle in the photo. Check that it also fits the other.
+- A thin film always clings round the spout.
