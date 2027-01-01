@@ -2,12 +2,7 @@
 
 A screw-on pour spout for a bottle with a wider neck than the 1 L nutrient bottles. It's closed by a cap that is also the measuring cup. Three fins inside mark 5, 10 and 15 ml, and are read from above, so the cap doesn't need to be clear.
 
-**Status:** not printed yet. It's the wider version of the [27.75 mm design](../pour_spout_measuring_cap_27.75mm_neck/), which was printed and works well. **Two sizes of this bottle are still uncertain**, so print the test ring first:
-
-| Uncertain size | Value | Setting in the `.scad` | If it's wrong |
-|---|---|---|---|
-| Thread pitch, top of one thread to the top of the next. Measured roughly as 4 mm | 4.2 mm | `thread_pitch` | The ring jams after about one turn |
-| Opening inside the rim. A guess | 27 mm | `opening_d` | Below about 24 mm the seal overhangs into the opening. Above about 30 mm it may not seat on the rim |
+**Status:** the test ring is printed and fits the bottle well. The other parts are not printed yet. It's the wider version of the [27.75 mm design](../pour_spout_measuring_cap_27.75mm_neck/), which was printed and works well.
 
 ![Preview](preview.png)
 
@@ -70,7 +65,7 @@ Cut a flat ring **34.5 mm across with a 24 mm hole**. Any thickness from **0.3 t
 4. Screw the cap on, open end down, until its rim presses on the soft seal.
 
 ## Testing with water
-Trim any plastic flash off the bottle's rim and wipe it clean first. The soft seal needs a smooth, clean rim.
+Scrape every bit of the torn foil seal off the bottle's rim, trim any plastic flash and wipe it clean first. The soft seal needs a smooth, clean rim.
 
 1. Fill an empty bottle with water. Turn the base ring to tighten it on, then screw on the cap.
 2. Lay it on its side over a sink for ten minutes. If it weeps at the neck, tighten the base ring. If it weeps at the cap, tighten the cap.
@@ -101,7 +96,7 @@ Expect about ±0.5 ml at any mark until you've checked yours. Zero the empty cap
 |---|---|
 | Neck across the threads | 36.58, measured |
 | Neck between the threads | 31.70, measured |
-| Thread pitch | 4.2, roughly measured as 4 |
+| Thread pitch | 4.2, fits with the test ring |
 | Neck height, rim to shoulder | 17.3, measured |
 | Rim to the start of the thread | about 5, measured |
-| Neck opening | 27, guess |
+| Neck opening | about 29 to 30, estimated from a photo. The bottle seal still covers the rim |

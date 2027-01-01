@@ -3,7 +3,7 @@
 // measuring cup: unscrew it, stand it on its flat top, pour until the top edge of a fin just goes under, tip it out
 // and screw it back on. The three fins stand at 5, 10 and 15 ml, and are read from above.
 // Wider version of the 27.75 mm one, which was printed and works. Not printed yet.
-// Not measured exactly yet: thread_pitch (about 4) and opening_d (a guess). Check them on the bottle.
+// The test ring fits with thread_pitch = 4.2. opening_d only sets the hole in the bottle seal.
 //
 //   part = "test_ring" : PETG. Thread test, print this first and try it on the bottle.
 //   part = "spout"     : PETG. Flat foot on the bed, no supports.
