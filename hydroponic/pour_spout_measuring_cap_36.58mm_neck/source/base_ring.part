@@ -20,8 +20,8 @@ part "Base ring" {
   let thread_root = 0.7 * thread_pitch - 2 * thread_depth + 0.86 mm
   let seat_z = 2 mm
   let skirt_r = 21.5 mm
-  // why: stops short of the bottle's shoulder, so the ring can always tighten on to the seal
-  let skirt_z = -(neck_h - 6 mm)
+  // why: the bottle's thread starts about 5 mm below its rim, so the ring reaches well down to catch about two turns. It still stops short of the shoulder, even with a thin gasket
+  let skirt_z = -(neck_h - 3.5 mm)
   let grip_r = 25 mm
   let top_z = 12.4 mm
   let joint_r = 19.8 mm + joint_gap / 2

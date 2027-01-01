@@ -103,4 +103,5 @@ Expect about ±0.5 ml at any mark until you've checked yours. Zero the empty cap
 | Neck between the threads | 31.70, measured |
 | Thread pitch | 4.2, roughly measured as 4 |
 | Neck height, rim to shoulder | 17.3, measured |
+| Rim to the start of the thread | about 5, measured |
 | Neck opening | 27, guess |
