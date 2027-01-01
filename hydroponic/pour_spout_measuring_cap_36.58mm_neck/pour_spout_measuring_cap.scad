@@ -21,7 +21,7 @@ turns  = 0;           // [0:0.25:12]
 neck_thread_d = 36.58; // measured across the outside of the threads
 neck_core_d   = 31.7;  // measured between the threads
 thread_pitch  = 4.2;   // [3.5:0.05:6.5] GUESS. Crest to crest. Wrong if the ring jams after one turn
-neck_h        = 17.3;  // [15:0.1:26] measured. Rim to shoulder. The ring stops 3.5 mm short of it
+neck_h        = 17.3;  // [15:0.1:26] measured. Rim to shoulder. The ring stops 3.3 mm short of it
 opening_d     = 27;    // [24:0.5:29.5] GUESS. Inside the rim. Sets the seal's hole
 thread_gap    = 0.8;   // [0.3:0.1:1.4] looseness. Raise by 0.2 if the ring is too tight
 thread_depth  = 1.2;   // reaches 0.8 mm behind the bottle's thread, and stays 1.6 mm clear of its neck
@@ -56,7 +56,7 @@ $fn = 144;
 eps = 0.01;
 
 // ---- Spout sizes, with heights from the bottle's rim ----
-skirt_z  = -(neck_h - 3.5);
+skirt_z  = -(neck_h - 3.3);
 skirt_r  = 21.5;
 bore_r   = (neck_thread_d + thread_gap)/2 - thread_depth;  // crest of the bottle thread
 well_r   = 16.6 + cap_gap/2;                                // crest of the cap's thread in the collar
